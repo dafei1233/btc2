@@ -6,7 +6,7 @@ index.html
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>量化模拟交易 V4</title>
+<title>量化模拟交易 V4.5</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:14px;background:#f2f5fa;color:#182235;font-family:Arial,sans-serif}
@@ -173,52 +173,80 @@ function escapeNewsText(s){
  }[c]));
 }
 
-async function refreshNews(){
- const status=document.getElementById("newsStatus");
- const list=document.getElementById("newsList");
 
- status.textContent="正在更新新闻...";
+async function translateToChinese(text){
+  if(!text) return "";
+  try{
+    const url="https://api.mymemory.translated.net/get?q="
+      +encodeURIComponent(text.slice(0,450))
+      +"&langpair=en|zh-CN";
 
- try{
-  const response=await fetch(
-   "https://cryptocurrency.cv/api/news"
-  );
+    const res=await fetch(url);
+    if(!res.ok) throw new Error("翻译接口错误");
 
-  if(!response.ok)throw Error("新闻接口暂不可用");
-
-  const data=await response.json();
-  const articles=Array.isArray(data.articles)
-   ?data.articles.slice(0,3):[];
-
-  if(!articles.length)throw Error("暂时没有新闻");
-
-  list.innerHTML=articles.map(a=>{
-   const title=escapeNewsText(a.title);
-   const source=escapeNewsText(a.source||"新闻来源");
-   const desc=escapeNewsText(a.description||"暂无摘要");
-   const date=escapeNewsText(a.pubDate||"");
-   const url=String(a.link||"");
-   const safeUrl=/^https:\/\//i.test(url)?url:"#";
-
-   return `
-    <div style="padding:12px 0;border-bottom:1px solid #e2e8f0">
-     <div style="font-weight:bold;color:#172033">${title}</div>
-     <p style="font-size:13px;color:#64748b">${desc}</p>
-     <div style="font-size:12px;color:#8793a5">
-      ${source} · ${date}
-     </div>
-     <a href="${safeUrl}" target="_blank"
-       rel="noopener noreferrer">阅读原文</a>
-    </div>
-   `;
-  }).join("");
-
-  status.textContent="新闻更新成功 · "+new Date().toLocaleTimeString();
-
- }catch(error){
-  status.textContent="新闻获取失败："+error.message;
- }
+    const data=await res.json();
+    return data.responseData?.translatedText || text;
+  }catch(e){
+    return text;
+  }
 }
+
+async function refreshNews(){
+  const status=document.getElementById("newsStatus");
+  const list=document.getElementById("newsList");
+
+  status.textContent="正在获取新闻并翻译成中文...";
+
+  try{
+    const response=await fetch("https://cryptocurrency.cv/api/news");
+    if(!response.ok) throw new Error("新闻接口暂不可用");
+
+    const data=await response.json();
+    const articles=Array.isArray(data.articles)
+      ?data.articles.slice(0,3):[];
+
+    if(!articles.length) throw new Error("暂时没有新闻");
+
+    const results=await Promise.all(articles.map(async a=>{
+      const originalTitle=a.title||"无标题";
+      const originalDesc=a.description||"暂无摘要";
+
+      const title=await translateToChinese(originalTitle);
+      const desc=await translateToChinese(originalDesc);
+
+      return {a,title,desc};
+    }));
+
+    list.innerHTML=results.map(({a,title,desc})=>{
+      const safe=(s)=>String(s||"").replace(/[&<>"']/g,c=>({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+      }[c]));
+
+      const url=String(a.link||"");
+      const safeUrl=/^https:\/\//i.test(url)?url:"#";
+
+      return `
+        <div style="padding:12px 0;border-bottom:1px solid #ddd">
+          <div style="font-weight:bold;color:#172033">
+            ${safe(title)}
+          </div>
+          <p style="color:#64748b">${safe(desc)}</p>
+          <div style="font-size:12px;color:#8793a5">
+            来源：${safe(a.source||"加密货币新闻")}
+          </div>
+          <a href="${safeUrl}" target="_blank"
+             rel="noopener noreferrer">阅读英文原文</a>
+        </div>
+      `;
+    }).join("");
+
+    status.textContent="中文新闻更新成功 · "+new Date().toLocaleTimeString();
+
+  }catch(error){
+    status.textContent="新闻获取失败："+error.message;
+  }
+}
+
 
 function load(){
  try{
