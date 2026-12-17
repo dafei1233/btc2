@@ -110,6 +110,15 @@ canvas{width:100%;height:180px;display:block}
 </div>
 
 <div class="card">
+<h3>全球加密货币新闻中心</h3>
+<div class="muted" id="newsStatus">正在获取最新新闻...</div>
+<div id="newsList">
+<p>新闻加载中...</p>
+</div>
+<button onclick="refreshNews()">手动刷新新闻</button>
+</div>
+
+<div class="card">
 <h3>系统说明</h3>
 <p class="muted">
 行情约每5秒刷新一次，技术指标及交易信号约每30秒检查一次。
@@ -151,6 +160,63 @@ function save(){
   localStorage.setItem(KEY,JSON.stringify(state));
  }catch(e){
   $("status").textContent="保存失败，请检查浏览器存储空间";
+ }
+}
+
+function escapeNewsText(s){
+ return String(s||"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
+}
+
+async function refreshNews(){
+ const status=document.getElementById("newsStatus");
+ const list=document.getElementById("newsList");
+
+ status.textContent="正在更新新闻...";
+
+ try{
+  const response=await fetch(
+   "https://cryptocurrency.cv/api/news"
+  );
+
+  if(!response.ok)throw Error("新闻接口暂不可用");
+
+  const data=await response.json();
+  const articles=Array.isArray(data.articles)
+   ?data.articles.slice(0,3):[];
+
+  if(!articles.length)throw Error("暂时没有新闻");
+
+  list.innerHTML=articles.map(a=>{
+   const title=escapeNewsText(a.title);
+   const source=escapeNewsText(a.source||"新闻来源");
+   const desc=escapeNewsText(a.description||"暂无摘要");
+   const date=escapeNewsText(a.pubDate||"");
+   const url=String(a.link||"");
+   const safeUrl=/^https:\/\//i.test(url)?url:"#";
+
+   return `
+    <div style="padding:12px 0;border-bottom:1px solid #e2e8f0">
+     <div style="font-weight:bold;color:#172033">${title}</div>
+     <p style="font-size:13px;color:#64748b">${desc}</p>
+     <div style="font-size:12px;color:#8793a5">
+      ${source} · ${date}
+     </div>
+     <a href="${safeUrl}" target="_blank"
+       rel="noopener noreferrer">阅读原文</a>
+    </div>
+   `;
+  }).join("");
+
+  status.textContent="新闻更新成功 · "+new Date().toLocaleTimeString();
+
+ }catch(error){
+  status.textContent="新闻获取失败："+error.message;
  }
 }
 
