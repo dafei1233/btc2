@@ -1,206 +1,615 @@
 btc-quant-simulator
 index.html
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>BTC Quant Simulator V8.2</title>
-<script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>量化模拟终端 V8.4</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--panel:#111c2e;--panel2:#162338;--line:#26364d;--muted:#8fa3bd;--txt:#e8eef7;--green:#20c997;--red:#ff647c;--blue:#63a5ff;--gold:#f4c15d}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-header{padding:16px 14px;background:#0e192a;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-h1{font-size:18px;margin:0 0 5px}small,.muted{color:var(--muted)}.wrap{max-width:1200px;margin:auto;padding:12px}
-.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;min-width:0}
-.kpi{font-size:12px;color:var(--muted)}.num{font-size:20px;font-weight:700;margin-top:6px;word-break:break-word}
-button,select,input{background:var(--panel2);color:var(--txt);border:1px solid #344861;border-radius:8px;padding:9px;font-size:14px}
-button{cursor:pointer}button.primary{background:#1767c2;border-color:#1767c2}button.good{background:#087e62;border-color:#087e62}button.danger{background:#a52d46;border-color:#a52d46}
-button:disabled{opacity:.45;cursor:not-allowed}input{width:90px}select{max-width:100%}
-label{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}
-.section-title{font-weight:700;margin:0 0 10px;font-size:15px}
-#chart{height:340px;width:100%}.symbol{font-weight:700}.price{font-size:22px;font-weight:700}.up{color:var(--green)}.down{color:var(--red)}
-.pill{display:inline-block;padding:4px 8px;border-radius:99px;background:#26364d;color:#c7d7ea;font-size:11px}
-.status{font-size:12px;color:var(--muted);line-height:1.6}.signal{font-weight:700}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;min-width:540px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);font-size:12px;white-space:nowrap}th{color:var(--muted)}
-.news-item{padding:10px 0;border-bottom:1px solid var(--line)}.news-item a{color:#8fc0ff;text-decoration:none}.news-item p{margin:5px 0;color:#c2cfdf;line-height:1.5}
-.warning{border:1px solid #735a2b;background:#2b2416;color:#f4d28c;padding:10px;border-radius:9px;line-height:1.5}
-@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}#chart{height:280px}.num{font-size:18px}.wrap{padding:9px}}
-</style></head>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#e7edf7;font:14px -apple-system,BlinkMacSystemFont,Arial}
+header{padding:15px;background:#111d30;border-bottom:1px solid #263750;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+h2{font-size:19px;margin:0}
+main{max-width:1100px;margin:auto;padding:12px}
+.panel{background:#111d30;border:1px solid #263750;border-radius:12px;padding:13px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kpi{background:#0b1729;border-radius:8px;padding:11px;min-width:0}
+.kpi span{display:block;color:#91a4bd;font-size:12px;margin-bottom:7px}
+.kpi b{font-size:17px;overflow-wrap:anywhere}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.title{font-weight:bold;margin-bottom:12px}
+small,.muted,.note{color:#91a4bd}
+.note{font-size:12px;line-height:1.6}
+button,select,input{background:#1b2b42;color:#edf3fc;border:1px solid #3a506d;border-radius:7px;padding:9px;font-size:14px}
+button{cursor:pointer}
+button.green{background:#087b58}
+button.red{background:#a83243}
+input{width:85px}
+.status{padding:5px 9px;border-radius:20px;background:#263750;font-size:12px}
+.good{color:#20d49a}.bad{color:#ff687b}.yellow{color:#f5c451}
+.coin{display:flex;justify-content:space-between;padding:10px 2px;border-bottom:1px solid #263750}
+.coin:last-child{border:0}
+#chart{width:100%;height:330px;display:block;background:#091321;border-radius:8px}
+#chartStatus{font-size:12px;margin-top:8px;line-height:1.5;color:#f5c451;overflow-wrap:anywhere}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:570px;font-size:12px}
+th,td{padding:9px 6px;border-bottom:1px solid #263750;text-align:left}
+@media(max-width:650px){.grid{grid-template-columns:repeat(2,1fr)}#chart{height:290px}}
+</style>
+</head>
 <body>
-<header><h1>BTC Quant Simulator <span class="pill">V8.2 模拟版</span></h1><small>OKX 永续合约公开行情 · 自动量化模拟 · 不连接真实账户</small></header>
-<div class="wrap">
-<div class="warning">仅用于学习和模拟，不会向交易所下单。50倍杠杆风险极高；模拟结果不代表实盘表现。iPhone网页进入后台或关闭后，自动扫描可能暂停。</div>
-<div class="grid" style="margin-top:10px">
- <div class="card"><div class="kpi">模拟权益 USDT</div><div class="num" id="equity">10,000.00</div></div>
- <div class="card"><div class="kpi">可用余额 USDT</div><div class="num" id="available">10,000.00</div></div>
- <div class="card"><div class="kpi">冻结保证金 USDT</div><div class="num" id="locked">0.00</div></div>
- <div class="card"><div class="kpi">累计已实现盈亏</div><div class="num" id="realized">0.00</div></div>
-</div>
-<div class="card">
- <div class="row" style="justify-content:space-between"><div><div class="section-title">市场行情</div><div class="status" id="connection">正在连接 OKX 公开行情…</div></div><button id="refreshBtn">立即刷新</button></div>
- <div class="grid" id="quotes">
-  <div><div class="kpi">BTC-USDT-SWAP</div><div class="price" id="pBTC">--</div><small id="sBTC">等待行情</small></div>
-  <div><div class="kpi">ETH-USDT-SWAP</div><div class="price" id="pETH">--</div><small id="sETH">等待行情</small></div>
-  <div><div class="kpi">SOL-USDT-SWAP</div><div class="price" id="pSOL">--</div><small id="sSOL">等待行情</small></div>
-  <div><div class="kpi">当前数据源</div><div class="num" style="font-size:17px">OKX SWAP</div><small>永续合约公开行情</small></div>
+<header>
+ <div><h2>QUANT SIMULATOR V8.4</h2><small>OKX永续行情 · 纯模拟交易 · 无新闻模块</small></div>
+ <span id="connection" class="status">正在连接</span>
+</header>
+<main>
+
+<div class="panel">
+ <div class="grid">
+  <div class="kpi"><span>账户权益 USDT</span><b id="equity">10000.00</b></div>
+  <div class="kpi"><span>可用余额 USDT</span><b id="available">10000.00</b></div>
+  <div class="kpi"><span>冻结保证金 USDT</span><b id="frozen">0.00</b></div>
+  <div class="kpi"><span>已实现盈亏 USDT</span><b id="realized">0.00</b></div>
  </div>
 </div>
-<div class="card">
- <div class="row" style="justify-content:space-between"><div class="section-title">K线与技术指标</div><div class="row">
- <select id="chartSymbol"><option value="BTC">BTC</option><option value="ETH">ETH</option><option value="SOL">SOL</option></select>
- <select id="timeframe"><option value="1m">1分钟</option><option value="3m">3分钟</option><option value="5m">5分钟</option><option value="15m" selected>15分钟</option><option value="30m">30分钟</option><option value="1H">1小时</option><option value="4H">4小时</option><option value="1D">1天</option></select>
- </div></div>
- <div id="chart"></div><div class="status" id="chartStatus">图表加载中…</div>
- <div class="row" style="margin-top:8px"><span class="pill">EMA20</span><span class="pill">EMA60</span><span class="pill">RSI14</span><span class="pill">MACD(12,26,9)</span><span class="pill" id="indicatorSignal">等待指标</span></div>
+
+<div class="panel">
+ <div class="title">实时永续行情</div>
+ <div id="prices">
+  <div class="coin"><span>BTC</span><b>等待行情</b></div>
+  <div class="coin"><span>ETH</span><b>等待行情</b></div>
+  <div class="coin"><span>SOL</span><b>等待行情</b></div>
+ </div>
+ <p id="priceStatus" class="note">行情数据来自 OKX 公开市场接口。</p>
 </div>
-<div class="card">
- <div class="section-title">自动量化设置</div>
+
+<div class="panel">
+ <div class="title">K线图表</div>
+ <div class="row" style="margin-bottom:10px">
+  <select id="symbol">
+   <option value="BTC">BTC</option>
+   <option value="ETH">ETH</option>
+   <option value="SOL">SOL</option>
+  </select>
+  <select id="timeframe">
+   <option value="1m">1分钟</option>
+   <option value="3m">3分钟</option>
+   <option value="5m">5分钟</option>
+   <option value="15m" selected>15分钟</option>
+   <option value="30m">30分钟</option>
+   <option value="1H">1小时</option>
+   <option value="2H">2小时</option>
+   <option value="4H">4小时</option>
+   <option value="1D">1天</option>
+  </select>
+  <button id="refreshChart">刷新K线</button>
+ </div>
+ <canvas id="chart"></canvas>
+ <div id="chartStatus">等待K线数据……</div>
+ <p class="note">蜡烛图、成交量、EMA20、EMA60。切换币种或周期会重新读取数据。</p>
+</div>
+
+<div class="panel">
+ <div class="title">技术指标</div>
+ <div class="grid">
+  <div class="kpi"><span>EMA20</span><b id="ema20">--</b></div>
+  <div class="kpi"><span>EMA60</span><b id="ema60">--</b></div>
+  <div class="kpi"><span>RSI14</span><b id="rsi">--</b></div>
+  <div class="kpi"><span>MACD柱</span><b id="macd">--</b></div>
+ </div>
+ <p id="signalText" class="yellow">等待指标计算</p>
+</div>
+
+<div class="panel">
+ <div class="title">交易参数</div>
  <div class="row">
-  <label>每笔保证金 <input id="margin" type="number" min="5" max="200" step="1" value="20"> USDT</label>
-  <label>杠杆 <input id="leverage" type="number" min="1" max="50" value="5"> 倍</label>
-  <label>止损 <input id="stopPct" type="number" min="0.2" max="10" step="0.1" value="1.5"> %</label>
-  <label>止盈 <input id="takePct" type="number" min="0.2" max="20" step="0.1" value="2.5"> %</label>
-  <label>扫描周期<select id="scanTf"><option>1m</option><option>3m</option><option>5m</option><option selected>15m</option><option>30m</option><option>1H</option><option>4H</option><option>1D</option></select></label>
+  <label>每笔保证金</label><input id="marginInput" type="number" min="5" max="200" value="20">
+  <span>USDT（5—200）</span>
  </div>
- <div class="row" style="margin-top:12px">
-  <button class="good" id="autoStart">启动自动模拟</button><button class="danger" id="autoStop">暂停自动模拟</button>
-  <span class="pill" id="autoState">自动策略：已暂停</span>
+ <div class="row" style="margin-top:10px">
+  <label>杠杆</label>
+  <select id="leverage">
+   <option>1</option><option>2</option><option>3</option><option selected>5</option>
+   <option>10</option><option>15</option><option>20</option><option>25</option>
+   <option>30</option><option>40</option><option>50</option>
+  </select>
+  <span>倍</span>
  </div>
- <div class="status" style="margin-top:8px">策略：EMA20/EMA60 趋势 + RSI14 + MACD 确认；每15秒扫描所选周期。每个币种最多一笔持仓，开仓冷却60秒。连续亏损后自动降低保证金预算。</div>
- <div id="strategyLog" class="status">等待策略扫描…</div>
+ <div class="row" style="margin-top:10px">
+  <label>止损%</label><input id="slInput" type="number" value="1.5" min=".1" max="20" step=".1">
+  <label>止盈%</label><input id="tpInput" type="number" value="2.5" min=".1" max="50" step=".1">
+ </div>
+ <div class="row" style="margin-top:10px">
+  <label>策略扫描</label>
+  <select id="scanInterval">
+   <option value="5">5秒</option><option value="10">10秒</option>
+   <option value="15" selected>15秒</option><option value="30">30秒</option>
+   <option value="60">60秒</option>
+  </select>
+ </div>
+ <p class="note">自动模式根据账户权益、止损距离和连续亏损情况动态调整保证金。设置的保证金是上限，不代表每次都会用满。</p>
 </div>
-<div class="card">
- <div class="section-title">手动模拟下单</div>
- <div class="row"><select id="manualSymbol"><option value="BTC">BTC</option><option value="ETH">ETH</option><option value="SOL">SOL</option></select>
- <button class="good" id="manualLong">模拟做多</button><button class="danger" id="manualShort">模拟做空</button>
- <span class="status">按上方保证金、杠杆和止盈止损设置执行</span></div>
+
+<div class="panel">
+ <div class="title">自动量化模拟</div>
+ <div class="row">
+  <button id="autoBtn" class="green">启动自动模拟</button>
+  <button id="stopBtn" class="red">停止自动模拟</button>
+  <span id="autoStatus" class="status">已停止</span>
+ </div>
+ <p id="riskText" class="yellow">动态风控：正常</p>
+ <p class="note">EMA20/EMA60、RSI14、MACD综合判断。行情失联时不自动开仓。每个币种最多一个持仓，开仓有冷却时间。</p>
 </div>
-<div class="card"><div class="section-title">当前模拟持仓</div><div class="scroll"><table><thead><tr><th>合约</th><th>方向</th><th>开仓价</th><th>标记价</th><th>保证金</th><th>杠杆</th><th>未实现盈亏</th><th>止损/止盈</th><th>操作</th></tr></thead><tbody id="positions"><tr><td colspan="9">暂无持仓</td></tr></tbody></table></div></div>
-<div class="card"><div class="row" style="justify-content:space-between"><div class="section-title">交易记录</div><button id="exportCsv">导出CSV</button></div><div class="scroll"><table><thead><tr><th>时间</th><th>合约</th><th>方向</th><th>开仓价</th><th>平仓价</th><th>保证金</th><th>净盈亏</th><th>原因</th></tr></thead><tbody id="history"><tr><td colspan="8">暂无交易记录</td></tr></tbody></table></div><div class="status" id="stats">胜率：0% · 已平仓：0笔 · 最大回撤：0.00 USDT</div></div>
-<div class="card"><div class="section-title">国际加密新闻</div><div class="status">新闻来自公开 RSS 聚合；翻译服务不可用时会保留英文原文，不会编造新闻。</div><div id="news"><div class="status">正在加载新闻…</div></div><button id="newsRefresh">刷新新闻</button></div>
-<div class="status" style="text-align:center;padding:12px">V8.2 · 仅本机浏览器保存模拟数据 · 不构成投资建议</div>
+
+<div class="panel">
+ <div class="title">手动模拟下单</div>
+ <div class="row">
+  <button id="longBtn" class="green">模拟做多</button>
+  <button id="shortBtn" class="red">模拟做空</button>
+ </div>
+ <p class="note">当前选择币种：<b id="selectedCoin">BTC</b>。仅使用虚拟资金。</p>
 </div>
+
+<div class="panel">
+ <div class="title">当前持仓</div>
+ <div class="tablewrap">
+  <table>
+   <thead><tr><th>币种</th><th>方向</th><th>开仓价</th><th>现价</th><th>保证金</th><th>杠杆</th><th>浮盈亏</th><th>操作</th></tr></thead>
+   <tbody id="positions"><tr><td colspan="8">暂无持仓</td></tr></tbody>
+  </table>
+ </div>
+</div>
+
+<div class="panel">
+ <div class="title">交易统计</div>
+ <div class="grid">
+  <div class="kpi"><span>交易次数</span><b id="tradeCount">0</b></div>
+  <div class="kpi"><span>盈利次数</span><b id="wins">0</b></div>
+  <div class="kpi"><span>胜率</span><b id="winRate">0%</b></div>
+  <div class="kpi"><span>最大回撤</span><b id="maxDD">0%</b></div>
+ </div>
+</div>
+
+<div class="panel">
+ <div class="row" style="justify-content:space-between">
+  <div class="title">历史交易记录</div>
+  <button id="exportBtn">导出CSV</button>
+ </div>
+ <div class="tablewrap">
+  <table>
+   <thead><tr><th>时间</th><th>币种</th><th>方向</th><th>开仓价</th><th>平仓价</th><th>净盈亏</th><th>原因</th></tr></thead>
+   <tbody id="history"><tr><td colspan="7">暂无记录</td></tr></tbody>
+  </table>
+ </div>
+</div>
+
+<div class="panel">
+ <button id="resetBtn" class="red">重置模拟账户</button>
+ <p class="note">模拟本金10,000 USDT，不连接交易所账户，不会真实下单。手续费按开仓和平仓各0.05%简化计算。强平机制没有完整模拟。网页关闭或手机进入后台时，自动策略可能暂停。模拟结果不代表真实盈利能力。</p>
+</div>
+</main>
+
 <script>
-(()=>{
-'use strict';
-const $=id=>document.getElementById(id), symbols=['BTC','ETH','SOL'];
-const inst=s=>s+'-USDT-SWAP', base='https://us.okx.com';
-const state=loadState();
-let prices={},priceTs={},candles=[],chart=null,candleSeries=null,volumeSeries=null,ws=null,wsReady=false,scanBusy=false,lastScan=0,lastOpen={},consecutiveLoss=0,peak=10000,maxDD=0,newsBusy=false;
-function loadState(){try{let x=JSON.parse(localStorage.getItem('btcQuantV82')||'{}');return Object.assign({balance:10000,initial:10000,positions:[],history:[],auto:false,realized:0,peak:10000,maxDD:0,consecutiveLoss:0},x)}catch(e){return {balance:10000,initial:10000,positions:[],history:[],auto:false,realized:0,peak:10000,maxDD:0,consecutiveLoss:0}}}
-function save(){state.peak=peak;state.maxDD=maxDD;state.consecutiveLoss=consecutiveLoss;try{localStorage.setItem('btcQuantV82',JSON.stringify(state))}catch(e){}}
-const fmt=(n,d=2)=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
-const now=()=>new Date().toLocaleString('zh-CN',{hour12:false});
-function notify(t){$('strategyLog').textContent=now()+' · '+t}
-function equity(){return state.balance+state.positions.reduce((a,p)=>a+p.margin+unreal(p),0)}
-function locked(){return state.positions.reduce((a,p)=>a+p.margin,0)}
-function unreal(p){let px=prices[p.symbol];if(!px)return 0;let dir=p.side==='LONG'?1:-1;return (px-p.entry)*dir*p.qty}
-function render(){
- let eq=equity();$('equity').textContent=fmt(eq);$('available').textContent=fmt(state.balance);$('locked').textContent=fmt(locked());$('realized').textContent=fmt(state.realized);
- $('autoState').textContent=state.auto?'自动策略：运行中':'自动策略：已暂停';
- $('autoState').style.color=state.auto?'#20c997':'#f4c15d';
- $('positions').innerHTML=state.positions.length?state.positions.map(p=>{let px=prices[p.symbol]||p.entry,u=unreal(p);return `<tr><td>${p.symbol}-USDT-SWAP</td><td class="${p.side==='LONG'?'up':'down'}">${p.side==='LONG'?'做多':'做空'}</td><td>${fmt(p.entry,4)}</td><td>${fmt(px,4)}</td><td>${fmt(p.margin)}</td><td>${p.lev}x</td><td class="${u>=0?'up':'down'}">${fmt(u)}</td><td>${fmt(p.sl,4)} / ${fmt(p.tp,4)}</td><td><button data-close="${p.id}" class="danger">平仓</button></td></tr>`}).join(''):'<tr><td colspan="9">暂无持仓</td></tr>';
- $('history').innerHTML=state.history.length?state.history.slice().reverse().slice(0,100).map(h=>`<tr><td>${h.time}</td><td>${h.symbol}-USDT-SWAP</td><td>${h.side==='LONG'?'做多':'做空'}</td><td>${fmt(h.entry,4)}</td><td>${fmt(h.exit,4)}</td><td>${fmt(h.margin)}</td><td class="${h.pnl>=0?'up':'down'}">${fmt(h.pnl)}</td><td>${h.reason}</td></tr>`).join(''):'<tr><td colspan="8">暂无交易记录</td></tr>';
- let wins=state.history.filter(h=>h.pnl>0).length,total=state.history.length;$('stats').textContent=`胜率：${total?(wins/total*100).toFixed(1):0}% · 已平仓：${total}笔 · 最大回撤：${fmt(maxDD)} USDT · 连亏：${consecutiveLoss}次`;
+"use strict";
+const HOSTS=[
+ "https://us.okx.com",
+ "https://www.okx.com",
+ "https://app.okx.com"
+];
+const COINS=["BTC","ETH","SOL"];
+const STORE="btcQuantV84";
+const FEE=.0005;
+const $=id=>document.getElementById(id);
+
+let state={
+ balance:10000,positions:[],history:[],auto:false,
+ lossStreak:0,peak:10000,maxDD:0,prices:{},lastOpen:{},
+ settings:{margin:20,leverage:5,sl:1.5,tp:2.5,interval:15}
+};
+let candles=[];
+let priceBusy=false,chartBusy=false,scanBusy=false;
+let lastPriceTime=0;
+let scanTimer=null,priceTimer=null,chartTimer=null;
+let lastHost={price:"",candle:""};
+
+function save(){
+ try{localStorage.setItem(STORE,JSON.stringify(state))}catch(e){}
 }
-async function getJSON(url){let r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);let j=await r.json();if(j.code!=='0')throw Error(j.msg||'OKX返回错误');return j.data||[]}
-async function refreshPrices(){
- let ok=0,errors=[];
- for(let s of symbols){try{let d=await getJSON(`${base}/api/v5/market/ticker?instId=${inst(s)}`);if(!d[0])throw Error('无ticker数据');let px=Number(d[0].last);if(!(px>0))throw Error('价格无效');prices[s]=px;priceTs[s]=Date.now();$('p'+s).textContent=fmt(px, s==='BTC'?1:2);$('s'+s).textContent='OKX 永续合约 · '+new Date(Number(d[0].ts)).toLocaleTimeString('zh-CN');ok++}catch(e){errors.push(s+':'+e.message);$('s'+s).textContent='行情获取失败';}}
- $('connection').textContent=ok===3?'OKX 永续合约行情正常 · '+new Date().toLocaleTimeString('zh-CN'):`OKX行情 ${ok}/3 可用 · ${errors.join('；')}`;
- $('connection').style.color=ok===3?'#20c997':'#f4c15d';render();checkStops();
- if(ok>0)drawCurrentPrice();
-}
-function mapBar(tf){return {'1m':'1m','3m':'3m','5m':'5m','15m':'15m','30m':'30m','1H':'1H','4H':'4H','1D':'1D'}[tf]||'15m'}
-async function loadCandles(){
- let s=$('chartSymbol').value,tf=mapBar($('timeframe').value);$('chartStatus').textContent='正在获取 '+s+' '+tf+' 永续合约K线…';
- try{let d=await getJSON(`${base}/api/v5/market/candles?instId=${inst(s)}&bar=${tf}&limit=150`);
- candles=d.map(a=>({time:Math.floor(Number(a[0])/1000),open:+a[1],high:+a[2],low:+a[3],close:+a[4],vol:+a[5]})).reverse().filter(x=>Number.isFinite(x.time));
- if(!candles.length)throw Error('K线为空');if(candleSeries){candleSeries.setData(candles);volumeSeries.setData(candles.map(c=>({time:c.time,value:c.vol,color:c.close>=c.open?'#167d62':'#9b4052'})));}
- $('chartStatus').textContent=`${s}-USDT-SWAP · ${tf} · ${candles.length}根K线 · 数据源OKX`;updateIndicators(candles);
- }catch(e){$('chartStatus').textContent='K线加载失败：'+e.message; $('indicatorSignal').textContent='指标不可用';}
-}
-function setupChart(){if(!window.LightweightCharts){$('chartStatus').textContent='图表组件加载失败，请检查网络后刷新页面';return}
- chart=LightweightCharts.createChart($('chart'),{layout:{background:{color:'#111c2e'},textColor:'#aabbd0'},grid:{vertLines:{color:'#1e2b3e'},horzLines:{color:'#1e2b3e'}},rightPriceScale:{borderColor:'#344861'},timeScale:{borderColor:'#344861',timeVisible:true},crosshair:{mode:0}});
- candleSeries=chart.addCandlestickSeries({upColor:'#20c997',downColor:'#ff647c',borderUpColor:'#20c997',borderDownColor:'#ff647c',wickUpColor:'#20c997',wickDownColor:'#ff647c'});
- volumeSeries=chart.addHistogramSeries({priceFormat:{type:'volume'},priceScaleId:'',scaleMargins:{top:.82,bottom:0}});
- loadCandles();
-}
-function drawCurrentPrice(){if(!candles.length||!candleSeries)return;let s=$('chartSymbol').value,px=prices[s];if(!px)return;let last=candles[candles.length-1],t=Math.floor(Date.now()/1000);let bar=Math.floor(t/intervalSec($('timeframe').value))*intervalSec($('timeframe').value);let point={time:Math.max(last.time,bar),open:last.open,high:Math.max(last.high,px),low:Math.min(last.low,px),close:px};candleSeries.update(point)}
-function intervalSec(tf){return {'1m':60,'3m':180,'5m':300,'15m':900,'30m':1800,'1H':3600,'4H':14400,'1D':86400}[tf]||900}
-function ema(arr,n){let k=2/(n+1),v=arr[0];return arr.map((x,i)=>{v=i?x*k+v*(1-k):x;return v})}
-function calcIndicators(rows){
- let c=rows.map(x=>x.close),e20=ema(c,20),e60=ema(c,60),g=0,l=0;
- for(let i=Math.max(1,c.length-14);i<c.length;i++){let d=c[i]-c[i-1];if(d>0)g+=d;else l-=d}
- let rs=l===0?100:g/l,rsi=100-100/(1+rs);
- let e12=ema(c,12),e26=ema(c,26),m=c.map((_,i)=>e12[i]-e26[i]),sig=ema(m,9);
- return {e20:e20.at(-1),e60:e60.at(-1),rsi,macd:m.at(-1),signal:sig.at(-1),hist:m.at(-1)-sig.at(-1)};
-}
-function updateIndicators(rows){if(rows.length<65)return;let x=calcIndicators(rows);let side=x.e20>x.e60&&x.rsi>50&&x.hist>0?'偏多':x.e20<x.e60&&x.rsi<50&&x.hist<0?'偏空':'观望';$('indicatorSignal').textContent=`EMA20 ${fmt(x.e20,2)} · EMA60 ${fmt(x.e60,2)} · RSI ${fmt(x.rsi,1)} · MACD ${side}`}
-async function getSignal(s,tf){
- let d=await getJSON(`${base}/api/v5/market/candles?instId=${inst(s)}&bar=${mapBar(tf)}&limit=100`);
- let rows=d.map(a=>({time:+a[0],open:+a[1],high:+a[2],low:+a[3],close:+a[4]})).reverse();
- if(rows.length<65)throw Error('K线数量不足');let x=calcIndicators(rows);
- let long=x.e20>x.e60&&x.rsi>=52&&x.rsi<=72&&x.hist>0;
- let short=x.e20<x.e60&&x.rsi<=48&&x.rsi>=28&&x.hist<0;
- return {side:long?'LONG':short?'SHORT':null,why:long?'趋势、RSI和MACD同时偏多':short?'趋势、RSI和MACD同时偏空':'指标未同时确认',ind:x};
-}
-function settings(){let margin=Math.max(5,Math.min(200,Number($('margin').value)||20)),lev=Math.max(1,Math.min(50,Number($('leverage').value)||5)),sl=Math.max(.2,Math.min(10,Number($('stopPct').value)||1.5))/100,tp=Math.max(.2,Math.min(20,Number($('takePct').value)||2.5))/100;return {margin,lev,sl,tp}}
-function openPosition(s,side,automatic=false){
- let px=prices[s];if(!px||Date.now()-(priceTs[s]||0)>20000){notify(s+'行情过期，禁止开仓');return false}
- if(state.positions.some(p=>p.symbol===s)){if(automatic)notify(s+'已有持仓，跳过');return false}
- if(Date.now()-(lastOpen[s]||0)<60000){if(automatic)notify(s+'处于60秒冷却期');return false}
- let st=settings(),eq=equity(),riskBudget=eq*.005,margin=Math.min(st.margin,riskBudget/(st.lev*st.sl));
- if(consecutiveLoss>=3)margin=Math.min(margin,st.margin*.35);
- else if(consecutiveLoss===2)margin=Math.min(margin,st.margin*.5);
- else if(consecutiveLoss===1)margin=Math.min(margin,st.margin*.75);
- let notional=margin*st.lev,fee=notional*.0005;
- if(margin+fee>state.balance){notify('可用余额不足，无法开仓');return false}
- let qty=notional/px,dir=side==='LONG'?1:-1;
- let p={id:Date.now()+Math.random(),symbol:s,side,entry:px,qty,margin,lev,fee,sl:px*(1-dir*st.sl),tp:px*(1+dir*st.tp),time:now(),auto:automatic};
- state.balance-=margin+fee;state.positions.push(p);lastOpen[s]=Date.now();save();render();notify(`${automatic?'自动':'手动'}模拟${side==='LONG'?'做多':'做空'} ${s}，保证金${fmt(margin)} USDT，${st.lev}倍`);return true;
-}
-function closePosition(id,reason='手动平仓'){
- let i=state.positions.findIndex(p=>String(p.id)===String(id));if(i<0)return;let p=state.positions[i],px=prices[p.symbol]||p.entry,raw=unreal(p),closeFee=(p.qty*px)*.0005,net=raw-p.fee-closeFee;
- state.balance+=p.margin+raw-closeFee;state.realized+=net;state.history.push({time:now(),symbol:p.symbol,side:p.side,entry:p.entry,exit:px,margin:p.margin,pnl:net,reason});state.positions.splice(i,1);
- if(net<0)consecutiveLoss++;else consecutiveLoss=0;
- save();render();notify(`${p.symbol}已平仓，净盈亏 ${fmt(net)} USDT（${reason}）`);
-}
-function checkStops(){for(let p of [...state.positions]){let px=prices[p.symbol];if(!px)continue;if((p.side==='LONG'&&px<=p.sl)||(p.side==='SHORT'&&px>=p.sl))closePosition(p.id,'触发止损');else if((p.side==='LONG'&&px>=p.tp)||(p.side==='SHORT'&&px<=p.tp))closePosition(p.id,'触发止盈')}}
-async function scan(){
- if(!state.auto||scanBusy)return;scanBusy=true;let tf=$('scanTf').value,lines=[];
- try{for(let s of symbols){if(state.positions.some(p=>p.symbol===s)){lines.push(s+'：已有持仓');continue}
- if(!prices[s]||Date.now()-(priceTs[s]||0)>20000){lines.push(s+'：行情不可用');continue}
- try{let sig=await getSignal(s,tf);lines.push(`${s}：${sig.why}（RSI ${fmt(sig.ind.rsi,1)}）`);if(sig.side)openPosition(s,sig.side,true)}catch(e){lines.push(s+'：指标读取失败 '+e.message)}
- }$('strategyLog').textContent=now()+' · '+lines.join('；');lastScan=Date.now();
- }finally{scanBusy=false;save();render()}
-}
-function connectWS(){
- try{ws=new WebSocket('wss://ws.okx.com:8443/ws/v5/public');ws.onopen=()=>{wsReady=true;$('connection').textContent='OKX WebSocket已连接，REST补充K线';ws.send(JSON.stringify({op:'subscribe',args:symbols.map(s=>({channel:'tickers',instId:inst(s)}))}))};
- ws.onmessage=e=>{if(e.data==='ping'){ws.send('pong');return}try{let j=JSON.parse(e.data);if(j.arg?.channel==='tickers'&&j.data?.[0]){let d=j.data[0],s=d.instId.split('-')[0],px=+d.last;if(px>0){prices[s]=px;priceTs[s]=Date.now();$('p'+s).textContent=fmt(px,s==='BTC'?1:2);$('s'+s).textContent='OKX永续实时推送';render();checkStops();drawCurrentPrice()}}}catch(_){}};
- ws.onerror=()=>{wsReady=false};ws.onclose=()=>{wsReady=false;setTimeout(connectWS,8000)};
- }catch(e){wsReady=false;setTimeout(connectWS,10000)}
-}
-async function translate(t){try{let u='https://api.mymemory.translated.net/get?q='+encodeURIComponent(t.slice(0,450))+'&langpair=en|zh-CN';let r=await fetch(u);let j=await r.json();if(j.responseStatus===200&&j.responseData?.translatedText)return j.responseData.translatedText}catch(e){}return '中文翻译暂不可用，原文：'+t}
-async function refreshNews(){
- if(newsBusy)return;newsBusy=true;$('news').innerHTML='<div class="status">正在获取国际新闻…</div>';
+function load(){
  try{
-  let rss='https://www.coindesk.com/arc/outboundfeeds/rss/',url='https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(rss);
-  let r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('新闻聚合服务HTTP '+r.status);let j=await r.json();let items=(j.items||[]).slice(0,6);if(!items.length)throw Error('RSS没有返回新闻');
-  $('news').innerHTML='';for(let it of items){let title=it.title||'Untitled',zh=await translate(title);let a=document.createElement('div');a.className='news-item';let link=document.createElement('a');try{let u=new URL(it.link);if(u.protocol==='https:'){link.href=u.href;link.target='_blank';link.rel='noopener noreferrer'}}catch(e){}link.textContent=title;let p=document.createElement('p');p.textContent=zh;let meta=document.createElement('small');meta.textContent=(it.pubDate||'')+' · CoinDesk';a.append(link,p,meta);$('news').appendChild(a)}
- }catch(e){$('news').textContent='新闻更新失败：'+e.message+'。行情与模拟交易不受影响。'}
- finally{newsBusy=false}
+  const old=JSON.parse(localStorage.getItem(STORE)||"null");
+  if(old){
+   state={...state,...old};
+   state.settings={...state.settings,...(old.settings||{})};
+  }
+ }catch(e){}
+ $("marginInput").value=state.settings.margin;
+ $("leverage").value=String(state.settings.leverage);
+ $("slInput").value=state.settings.sl;
+ $("tpInput").value=state.settings.tp;
+ $("scanInterval").value=String(state.settings.interval);
 }
-$('refreshBtn').onclick=()=>{refreshPrices();loadCandles()};$('chartSymbol').onchange=loadCandles;$('timeframe').onchange=loadCandles;
-$('autoStart').onclick=()=>{state.auto=true;save();render();notify('自动模拟已启动');scan()};
-$('autoStop').onclick=()=>{state.auto=false;save();render();notify('自动模拟已暂停')};
-$('manualLong').onclick=()=>openPosition($('manualSymbol').value,'LONG');$('manualShort').onclick=()=>openPosition($('manualSymbol').value,'SHORT');
-$('positions').onclick=e=>{let b=e.target.closest('[data-close]');if(b)closePosition(b.dataset.close,'手动平仓')};
-$('newsRefresh').onclick=refreshNews;
-$('exportCsv').onclick=()=>{let rows=[['time','symbol','side','entry','exit','margin','net_pnl','reason'],...state.history.map(h=>[h.time,h.symbol,h.side,h.entry,h.exit,h.margin,h.pnl,h.reason])];let csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='V82-trades.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
-setupChart();connectWS();refreshPrices();refreshNews();setInterval(refreshPrices,5000);setInterval(()=>{loadCandles()},60000);setInterval(scan,15000);setInterval(()=>{if(state.auto&&Date.now()-lastScan>20000)scan()},5000);setInterval(refreshNews,300000);
-if(state.auto){render();notify('已从本机保存状态恢复自动模拟；请确认行情正常');setTimeout(scan,2000)}else render();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshPrices();loadCandles();if(state.auto)scan()}});
-})();
-</script></body></html>
+function fmt(n,d=2){
+ return Number.isFinite(Number(n))?Number(n).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d}):"--";
+}
+function instrument(c){return c+"-USDT-SWAP"}
+function price(c){return Number(state.prices[c]||0)}
+function equity(){
+ return state.balance+state.positions.reduce((a,p)=>a+p.margin+pnl(p),0);
+}
+function usedMargin(){return state.positions.reduce((a,p)=>a+p.margin,0)}
+function pnl(p){
+ const now=price(p.coin);
+ if(!now||!p.entry)return 0;
+ const direction=p.side==="LONG"?1:-1;
+ return p.margin*p.leverage*(now-p.entry)/p.entry*direction;
+}
+function updateDD(){
+ const e=equity();
+ state.peak=Math.max(state.peak,e);
+ if(state.peak>0)state.maxDD=Math.max(state.maxDD,(state.peak-e)/state.peak*100);
+}
+function settingsSave(){
+ state.settings.margin=Math.max(5,Math.min(200,Number($("marginInput").value)||20));
+ state.settings.leverage=Math.max(1,Math.min(50,Number($("leverage").value)||5));
+ state.settings.sl=Math.max(.1,Math.min(20,Number($("slInput").value)||1.5));
+ state.settings.tp=Math.max(.1,Math.min(50,Number($("tpInput").value)||2.5));
+ state.settings.interval=Math.max(5,Math.min(60,Number($("scanInterval").value)||15));
+ save();
+}
+async function requestJSON(path){
+ let errors=[];
+ for(const host of HOSTS){
+  try{
+   const controller=new AbortController();
+   const timer=setTimeout(()=>controller.abort(),10000);
+   let response;
+   try{
+    response=await fetch(host+path,{method:"GET",cache:"no-store",signal:controller.signal});
+   }finally{clearTimeout(timer)}
+   if(!response.ok)throw new Error("HTTP "+response.status);
+   const data=await response.json();
+   if(data.code!==undefined&&String(data.code)!=="0"){
+    throw new Error("OKX "+data.code+" "+(data.msg||""));
+   }
+   if(!Array.isArray(data.data))throw new Error("返回数据格式不正确");
+   return {data:data.data,host};
+  }catch(e){
+   errors.push(host.replace("https://","")+": "+(e.message||"请求失败"));
+  }
+ }
+ throw new Error(errors.join("；"));
+}
+async function refreshPrices(){
+ if(priceBusy)return;
+ priceBusy=true;
+ try{
+  const result=await requestJSON("/api/v5/market/tickers?instType=SWAP");
+  let count=0;
+  for(const c of COINS){
+   const item=result.data.find(x=>x.instId===instrument(c));
+   if(item&&Number(item.last)>0){
+    state.prices[c]=Number(item.last);count++;
+   }
+  }
+  if(!count)throw new Error("没有找到BTC、ETH、SOL永续行情");
+  lastPriceTime=Date.now();
+  lastHost.price=result.host;
+  $("connection").textContent="行情已连接";
+  $("connection").className="status good";
+  $("priceStatus").textContent="行情正常 · 数据源 "+result.host;
+  checkStops();updateDD();render();
+ }catch(e){
+  $("connection").textContent="行情连接失败";
+  $("connection").className="status bad";
+  $("priceStatus").textContent="行情读取失败："+e.message;
+ }finally{priceBusy=false}
+}
+function bar(){return $("timeframe").value}
+async function loadCandles(){
+ if(chartBusy)return;
+ chartBusy=true;
+ $("chartStatus").textContent="正在读取K线数据……";
+ const coin=$("symbol").value;
+ const period=bar();
+ try{
+  const path="/api/v5/market/candles?instId="+instrument(coin)+"&bar="+encodeURIComponent(period)+"&limit=300";
+  const result=await requestJSON(path);
+  const rows=result.data.slice().reverse();
+  const parsed=rows.map(x=>({
+   time:Number(x[0]),open:Number(x[1]),high:Number(x[2]),
+   low:Number(x[3]),close:Number(x[4]),volume:Number(x[5]||0)
+  })).filter(x=>x.time>0&&x.open>0&&x.high>0&&x.low>0&&x.close>0);
+  if(parsed.length<60)throw new Error("有效K线不足60根，收到"+parsed.length+"根");
+  candles=parsed;
+  lastHost.candle=result.host;
+  calculateIndicators();
+  drawChart();
+  $("chartStatus").className="good";
+  $("chartStatus").textContent=coin+" 永续合约 · "+period+" · "+candles.length+"根 · 来源 "+result.host+" · "+new Date().toLocaleTimeString();
+ }catch(e){
+  $("chartStatus").className="bad";
+  $("chartStatus").textContent="K线/指标读取失败："+e.message;
+  drawChart();
+ }finally{chartBusy=false}
+}
+function ema(values,n){
+ if(!values.length)return [];
+ const k=2/(n+1),out=[];
+ let previous=values[0];
+ values.forEach((v,i)=>{
+  previous=i===0?v:v*k+previous*(1-k);
+  out.push(previous);
+ });
+ return out;
+}
+function calcRSI(values,n=14){
+ if(values.length<=n)return 50;
+ let gain=0,loss=0;
+ for(let i=values.length-n;i<values.length;i++){
+  const d=values[i]-values[i-1];
+  if(d>0)gain+=d;else loss-=d;
+ }
+ if(loss===0)return 100;
+ return 100-100/(1+gain/loss);
+}
+function calculateIndicators(){
+ if(candles.length<60)return;
+ const closes=candles.map(x=>x.close);
+ const e20=ema(closes,20),e60=ema(closes,60);
+ const fast=ema(closes,12),slow=ema(closes,26);
+ const line=fast.map((v,i)=>v-slow[i]);
+ const sig=ema(line,9);
+ const hist=line.map((v,i)=>v-sig[i]);
+ candles.forEach((c,i)=>{c.e20=e20[i];c.e60=e60[i]});
+ const rsi=calcRSI(closes),macd=hist.at(-1);
+ $("ema20").textContent=fmt(e20.at(-1));
+ $("ema60").textContent=fmt(e60.at(-1));
+ $("rsi").textContent=fmt(rsi,1);
+ $("macd").textContent=fmt(macd,5);
+ let message="观望：指标条件尚未同时满足";
+ if(e20.at(-1)>e60.at(-1)&&rsi>=52&&rsi<=72&&macd>0)message="偏多：EMA、RSI、MACD条件一致";
+ if(e20.at(-1)<e60.at(-1)&&rsi>=28&&rsi<=48&&macd<0)message="偏空：EMA、RSI、MACD条件一致";
+ $("signalText").textContent=message;
+ $("signalText").className=message.startsWith("偏多")?"good":message.startsWith("偏空")?"bad":"yellow";
+}
+function drawChart(){
+ const canvas=$("chart"),rect=canvas.getBoundingClientRect();
+ const dpr=Math.min(devicePixelRatio||1,2);
+ const w=Math.max(280,rect.width),h=rect.height||300;
+ canvas.width=Math.floor(w*dpr);canvas.height=Math.floor(h*dpr);
+ const ctx=canvas.getContext("2d");
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.fillStyle="#091321";ctx.fillRect(0,0,w,h);
+ if(!candles.length){
+  ctx.fillStyle="#f5c451";ctx.font="14px sans-serif";
+  ctx.fillText("暂无K线数据，请检查上方错误提示",12,30);return;
+ }
+ const left=8,right=65,top=20,bottom=43;
+ const pw=w-left-right,ph=h-top-bottom;
+ let max=Math.max(...candles.map(x=>x.high));
+ let min=Math.min(...candles.map(x=>x.low));
+ const extra=(max-min)*.07||max*.002;
+ max+=extra;min-=extra;
+ const y=v=>top+(max-v)/(max-min)*ph;
+ ctx.strokeStyle="#203148";ctx.lineWidth=1;
+ for(let i=0;i<=4;i++){
+  const yy=top+i*ph/4;
+  ctx.beginPath();ctx.moveTo(left,yy);ctx.lineTo(w-right,yy);ctx.stroke();
+  ctx.fillStyle="#94a8c0";ctx.font="10px sans-serif";
+  ctx.fillText((max-(max-min)*i/4).toFixed(2),w-right+3,yy+3);
+ }
+ const step=pw/candles.length;
+ const maxVol=Math.max(...candles.map(x=>x.volume),1);
+ const volY=top+ph+7,volH=bottom-13;
+ candles.forEach((c,i)=>{
+  const x=left+i*step+step/2;
+  const up=c.close>=c.open,color=up?"#16bd8c":"#ed5a70";
+  ctx.strokeStyle=color;ctx.fillStyle=color;
+  ctx.beginPath();ctx.moveTo(x,y(c.high));ctx.lineTo(x,y(c.low));ctx.stroke();
+  const bodyTop=y(Math.max(c.open,c.close));
+  const bodyBottom=y(Math.min(c.open,c.close));
+  ctx.fillRect(x-Math.max(1,step*.3),bodyTop,Math.max(2,step*.6),Math.max(1,bodyBottom-bodyTop));
+  ctx.globalAlpha=.5;
+  ctx.fillRect(x-Math.max(1,step*.3),volY,Math.max(2,step*.6),c.volume/maxVol*volH);
+  ctx.globalAlpha=1;
+ });
+ function drawLine(key,color){
+  ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=1.5;
+  candles.forEach((c,i)=>{
+   const x=left+i*step+step/2,yy=y(c[key]);
+   if(i===0)ctx.moveTo(x,yy);else ctx.lineTo(x,yy);
+  });
+  ctx.stroke();
+ }
+ drawLine("e20","#f4c84b");drawLine("e60","#4ba6ff");
+ ctx.fillStyle="#f4c84b";ctx.font="11px sans-serif";ctx.fillText("EMA20",left,12);
+ ctx.fillStyle="#4ba6ff";ctx.fillText("EMA60",left+55,12);
+ ctx.fillStyle="#e7edf7";ctx.fillText("最新收盘 "+fmt(candles.at(-1).close),left,h-7);
+}
+function riskMargin(){
+ settingsSave();
+ const e=equity();
+ const factor=state.lossStreak===0?1:state.lossStreak===1?.75:state.lossStreak===2?.5:.35;
+ const riskBudget=e*.005;
+ const riskCap=riskBudget/(state.settings.leverage*state.settings.sl/100);
+ return Math.max(0,Math.min(state.settings.margin,state.settings.margin*factor,riskCap,state.balance));
+}
+function openPosition(coin,side,automatic=false){
+ const now=Date.now(),p=price(coin);
+ if(!p||now-lastPriceTime>20000){
+  if(!automatic)alert("行情失联，暂时不能下单");
+  return false;
+ }
+ if(state.positions.some(x=>x.coin===coin)){
+  if(!automatic)alert("该币种已有持仓");
+  return false;
+ }
+ if(automatic&&now-(state.lastOpen[coin]||0)<60000)return false;
+ const margin=automatic?riskMargin():Math.min(state.settings.margin,state.balance);
+ const lev=state.settings.leverage,notional=margin*lev,fee=notional*FEE;
+ if(margin<5||state.balance<margin+fee){
+  if(!automatic)alert("可用模拟资金不足");
+  return false;
+ }
+ const sl=state.settings.sl/100,tp=state.settings.tp/100;
+ state.balance-=margin+fee;
+ state.positions.push({
+  coin,side,entry:p,margin,leverage:lev,notional,fee,
+  stop:side==="LONG"?p*(1-sl):p*(1+sl),
+  take:side==="LONG"?p*(1+tp):p*(1-tp),
+  opened:now
+ });
+ state.lastOpen[coin]=now;
+ save();render();return true;
+}
+function closePosition(coin,reason="手动平仓"){
+ const i=state.positions.findIndex(p=>p.coin===coin);
+ if(i<0)return;
+ const p=state.positions[i],now=price(coin);
+ if(!now)return;
+ const gross=pnl(p);
+ const closeFee=p.notional*(now/p.entry)*FEE;
+ const net=gross-p.fee-closeFee;
+ state.balance+=p.margin+gross-closeFee;
+ state.history.unshift({
+  time:new Date().toLocaleString(),coin:p.coin,side:p.side,
+  entry:p.entry,exit:now,pnl:net,reason
+ });
+ state.history=state.history.slice(0,500);
+ state.lossStreak=net<0?state.lossStreak+1:0;
+ state.positions.splice(i,1);
+ updateDD();save();render();
+}
+function checkStops(){
+ for(const p of [...state.positions]){
+  const now=price(p.coin);
+  if(!now)continue;
+  if(p.side==="LONG"&&now<=p.stop)closePosition(p.coin,"触发止损");
+  else if(p.side==="LONG"&&now>=p.take)closePosition(p.coin,"触发止盈");
+  else if(p.side==="SHORT"&&now>=p.stop)closePosition(p.coin,"触发止损");
+  else if(p.side==="SHORT"&&now<=p.take)closePosition(p.coin,"触发止盈");
+ }
+}
+async function scan(){
+ if(!state.auto||scanBusy||Date.now()-lastPriceTime>20000)return;
+ scanBusy=true;
+ try{
+  settingsSave();
+  for(const coin of COINS){
+   if(!state.auto)break;
+   if(state.positions.some(p=>p.coin===coin))continue;
+   if(Date.now()-(state.lastOpen[coin]||0)<60000)continue;
+   try{
+    const result=await requestJSON("/api/v5/market/candles?instId="+instrument(coin)+"&bar=1m&limit=100");
+    const rows=result.data.slice().reverse();
+    if(rows.length<65)continue;
+    const close=rows.map(x=>Number(x[4]));
+    const e20=ema(close,20),e60=ema(close,60);
+    const fast=ema(close,12),slow=ema(close,26);
+    const m=fast.map((v,i)=>v-slow[i]),sig=ema(m,9);
+    const hist=m.map((v,i)=>v-sig[i]);
+    const rsi=calcRSI(close),h=hist.at(-1);
+    if(e20.at(-1)>e60.at(-1)&&rsi>=52&&rsi<=72&&h>0)openPosition(coin,"LONG",true);
+    else if(e20.at(-1)<e60.at(-1)&&rsi>=28&&rsi<=48&&h<0)openPosition(coin,"SHORT",true);
+   }catch(e){
+    $("autoStatus").textContent="扫描数据暂不可用";
+   }
+  }
+ }finally{scanBusy=false;render()}
+}
+function scheduleScan(){
+ if(scanTimer)clearInterval(scanTimer);
+ scanTimer=setInterval(scan,state.settings.interval*1000);
+ scan();
+}
+function startAuto(){
+ settingsSave();state.auto=true;save();
+ $("autoStatus").textContent="自动策略运行中";
+ $("autoStatus").className="status good";
+ scheduleScan();
+}
+function stopAuto(){
+ state.auto=false;save();
+ if(scanTimer)clearInterval(scanTimer);
+ $("autoStatus").textContent="自动策略已停止";
+ $("autoStatus").className="status";
+}
+function render(){
+ $("equity").textContent=fmt(equity());
+ $("available").textContent=fmt(state.balance);
+ $("frozen").textContent=fmt(usedMargin());
+ $("realized").textContent=fmt(state.history.reduce((a,x)=>a+x.pnl,0));
+ $("prices").innerHTML=COINS.map(c=>{
+  const p=price(c);
+  return `<div class="coin"><span>${c}-USDT-SWAP</span><b>${p?fmt(p,p<1?5:2):"等待行情"}</b></div>`;
+ }).join("");
+ $("selectedCoin").textContent=$("symbol").value;
+ $("positions").innerHTML=state.positions.length?state.positions.map(p=>{
+  const v=pnl(p);
+  return `<tr><td>${p.coin}</td><td class="${p.side==="LONG"?"good":"bad"}">${p.side==="LONG"?"做多":"做空"}</td><td>${fmt(p.entry)}</td><td>${fmt(price(p.coin))}</td><td>${fmt(p.margin)}</td><td>${p.leverage}x</td><td class="${v>=0?"good":"bad"}">${fmt(v)}</td><td><button data-close="${p.coin}">平仓</button></td></tr>`;
+ }).join(""):'<tr><td colspan="8">暂无持仓</td></tr>';
+ $("history").innerHTML=state.history.length?state.history.map(x=>
+  `<tr><td>${x.time}</td><td>${x.coin}</td><td>${x.side==="LONG"?"做多":"做空"}</td><td>${fmt(x.entry)}</td><td>${fmt(x.exit)}</td><td class="${x.pnl>=0?"good":"bad"}">${fmt(x.pnl)}</td><td>${x.reason}</td></tr>`
+ ).join(""):'<tr><td colspan="7">暂无记录</td></tr>';
+ const n=state.history.length,w=state.history.filter(x=>x.pnl>0).length;
+ $("tradeCount").textContent=n;$("wins").textContent=w;
+ $("winRate").textContent=n?fmt(w/n*100,1)+"%":"0%";
+ $("maxDD").textContent=fmt(state.maxDD,2)+"%";
+ $("riskText").textContent="动态风控：连续亏损 "+state.lossStreak+" 次；"+(state.lossStreak===0?"正常":state.lossStreak===1?"仓位降低25%":state.lossStreak===2?"仓位降低50%":"仓位降低65%");
+ $("autoStatus").textContent=state.auto?"自动策略运行中":"自动策略已停止";
+ $("autoStatus").className=state.auto?"status good":"status";
+}
+function exportCSV(){
+ const rows=[["时间","币种","方向","开仓价","平仓价","净盈亏","原因"]];
+ state.history.forEach(x=>rows.push([x.time,x.coin,x.side,x.entry,x.exit,x.pnl,x.reason]));
+ const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v??"").replaceAll('"','""')+'"').join(",")).join("\n");
+ const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+ const a=document.createElement("a");a.href=url;a.download="模拟交易记录.csv";a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function resetAccount(){
+ if(!confirm("确定清空模拟账户、持仓和历史记录吗？"))return;
+ stopAuto();
+ state={balance:10000,positions:[],history:[],auto:false,lossStreak:0,peak:10000,maxDD:0,prices:{},lastOpen:{},settings:{margin:20,leverage:5,sl:1.5,tp:2.5,interval:15}};
+ save();load();render();loadCandles();
+}
+
+$("autoBtn").onclick=startAuto;
+$("stopBtn").onclick=stopAuto;
+$("longBtn").onclick=()=>openPosition($("symbol").value,"LONG");
+$("shortBtn").onclick=()=>openPosition($("symbol").value,"SHORT");
+$("exportBtn").onclick=exportCSV;
+$("resetBtn").onclick=resetAccount;
+$("refreshChart").onclick=loadCandles;
+$("symbol").onchange=()=>{render();loadCandles()};
+$("timeframe").onchange=loadCandles;
+$("positions").addEventListener("click",e=>{
+ const coin=e.target.dataset.close;if(coin)closePosition(coin);
+});
+["marginInput","leverage","slInput","tpInput","scanInterval"].forEach(id=>{
+ $(id).addEventListener("change",()=>{
+  settingsSave();
+  if(state.auto)scheduleScan();
+ });
+});
+window.addEventListener("resize",drawChart);
+document.addEventListener("visibilitychange",()=>{
+ if(!document.hidden){
+  refreshPrices();loadCandles();
+  if(state.auto)scheduleScan();
+ }
+});
+load();
+render();
+refreshPrices();
+loadCandles();
+priceTimer=setInterval(refreshPrices,5000);
+chartTimer=setInterval(loadCandles,60000);
+if(state.auto)startAuto();
+</script>
+</body>
+</html>
 
