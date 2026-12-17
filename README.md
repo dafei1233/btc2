@@ -6,261 +6,211 @@ index.html
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BTC量化模拟器</title>
+<title>量化模拟交易 V2</title>
 <style>
-*{box-sizing:border-box}
-body{
-  margin:0;padding:18px;
-  background:#10151f;color:#fff;
-  font-family:-apple-system,BlinkMacSystemFont,sans-serif
-}
-.card{
-  background:#1c2635;padding:17px;
-  border-radius:14px;margin:14px 0
-}
-h2{margin:5px 0 18px}
-.price{font-size:29px;font-weight:bold;color:#f5c542}
-input,select{
-  width:100%;padding:13px;margin:8px 0;
-  border:0;border-radius:8px;
-  background:#303c50;color:white;font-size:16px
-}
-button{
-  padding:14px;border:0;border-radius:9px;
-  color:white;font-size:16px;font-weight:bold;
-  width:100%;margin:5px 0
-}
-.long{background:#16a36a}
-.short{background:#d94b57}
-.close{background:#52647d}
-small{color:#aab6c8}
-.green{color:#25d995}
-.red{color:#ff6574}
-.row{display:flex;justify-content:space-between;margin:12px 0}
+body{margin:0;background:#101827;color:#e8edf5;font-family:Arial,sans-serif;padding:16px}
+h2{margin:8px 0 16px}
+.card{background:#1c293b;padding:15px;border-radius:12px;margin:12px 0}
+.big{font-size:25px;font-weight:bold}
+.green{color:#22c88a}.red{color:#ff6577}.muted{color:#9eabc0}
+button{border:0;border-radius:8px;padding:12px;background:#2878ed;color:white;font-size:15px}
+button.stop{background:#b83b50}
+input{padding:10px;width:90px;border-radius:6px;border:0}
+.row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+table{width:100%;font-size:13px;border-collapse:collapse}
+td,th{padding:9px 4px;border-bottom:1px solid #344258;text-align:left}
 </style>
 </head>
 <body>
-
-<h2>₿ BTC 量化模拟交易</h2>
-
+<h2>ETH / BTC / BNB 自动量化模拟器</h2>
 <div class="card">
-  <small>BTC/USDT 最新参考价格</small>
-  <div class="price" id="price">加载中...</div>
-  <small id="status">正在获取公开行情</small>
-  <button class="close" onclick="refresh()">刷新行情</button>
+ <div class="muted">模拟账户余额</div>
+ <div class="big" id="balance">1000.00 USDT</div>
+ <div class="row">
+  <span>累计盈亏：<b id="profit">0.00</b></span>
+  <span>交易次数：<b id="count">0</b></span>
+ </div>
 </div>
 
 <div class="card">
-  <h3>模拟账户</h3>
-  <div class="row">
-    <span>初始模拟资金</span><b>1000 USDT</b>
-  </div>
-  <div class="row">
-    <span>可用余额</span><b id="balance">1000.00</b>
-  </div>
-  <div class="row">
-    <span>累计模拟盈亏</span><b id="total">0.00</b>
-  </div>
+ <div class="row">
+  <b>自动策略状态</b>
+  <b id="status" class="red">未启动</b>
+ </div>
+ <p class="muted">策略：15分钟 EMA7 / EMA25 + RSI14</p>
+ <p>交易本金：<input id="stake" type="number" value="50" min="5"> USDT</p>
+ <p>止损比例：<input id="sl" type="number" value="1" min="0.1" step="0.1"> %</p>
+ <p>止盈比例：<input id="tp" type="number" value="2" min="0.1" step="0.1"> %</p>
+ <button id="start" onclick="startBot()">启动自动模拟</button>
+ <button class="stop" onclick="stopBot()">停止策略</button>
+ <p class="muted">每30秒检查一次；只在模拟账户中交易。</p>
 </div>
 
 <div class="card">
-  <h3>开仓设置</h3>
-
-  <small>保证金 USDT</small>
-  <input id="margin" type="number" value="10" min="1">
-
-  <small>杠杆倍数</small>
-  <select id="lev">
-    <option>1</option>
-    <option>5</option>
-    <option>10</option>
-    <option>20</option>
-    <option>50</option>
-    <option>100</option>
-    <option selected>150</option>
-  </select>
-
-  <small>交易方向</small>
-  <button class="long" onclick="openPosition('LONG')">
-    模拟开多 LONG
-  </button>
-  <button class="short" onclick="openPosition('SHORT')">
-    模拟开空 SHORT
-  </button>
+ <b>实时行情与策略信号</b>
+ <table>
+ <thead><tr><th>币种</th><th>价格</th><th>信号</th></tr></thead>
+ <tbody id="markets"></tbody>
+ </table>
 </div>
 
 <div class="card">
-  <h3>当前持仓</h3>
-  <div id="position">暂无持仓</div>
-  <button class="close" onclick="closePosition()">
-    模拟平仓
-  </button>
+ <b>当前模拟持仓</b>
+ <div id="positions" class="muted">暂无持仓</div>
 </div>
 
 <div class="card">
-  <h3>风险提示</h3>
-  <div class="row">
-    <span>手续费估算</span><b>单边0.05%</b>
-  </div>
-  <div class="row">
-    <span>模拟维持保证金率</span><b>0.5%</b>
-  </div>
-  <small>
-    本程序仅供学习。强平价格为简化估算，
-    不代表币安真实合约强平规则。
-    不包含资金费率、滑点和真实撮合。
-  </small>
+ <b>交易记录</b>
+ <table>
+ <thead><tr><th>币种</th><th>方向</th><th>盈亏</th><th>原因</th></tr></thead>
+ <tbody id="history"></tbody>
+ </table>
 </div>
 
 <script>
-let price=0;
+const symbols=["BTCUSDT","ETHUSDT","BNBUSDT"];
 let balance=1000;
-let total=0;
-let position=null;
+let positions={};
+let history=[];
+let running=false;
+let timer=null;
+let busy=false;
+let signals={};
+let prices={};
 
-const feeRate=0.0005;
-const maintenance=0.005;
+const $=id=>document.getElementById(id);
+const money=n=>Number(n).toFixed(2);
 
-async function refresh(){
-  try{
-    const r=await fetch(
-      'https://data-api.binance.vision/api/v3/ticker/price?symbol=BTCUSDT'
-    );
-    if(!r.ok)throw Error('行情请求失败');
-    const d=await r.json();
-    price=Number(d.price);
-    document.getElementById('price').textContent=
-      price.toLocaleString('en-US',{
-        minimumFractionDigits:2,
-        maximumFractionDigits:2
-      })+' USDT';
-    document.getElementById('status').textContent=
-      '公开行情连接成功';
-    render();
-  }catch(e){
-    document.getElementById('status').textContent=
-      '行情连接失败，可稍后重试';
+function ema(values,period){
+ let k=2/(period+1),v=values[0];
+ for(let i=1;i<values.length;i++)v=values[i]*k+v*(1-k);
+ return v;
+}
+function rsi(values,period=14){
+ let gains=0,losses=0;
+ for(let i=values.length-period;i<values.length;i++){
+  let d=values[i]-values[i-1];
+  if(d>0)gains+=d;else losses-=d;
+ }
+ if(losses===0)return 100;
+ return 100-100/(1+gains/losses);
+}
+async function getData(symbol){
+ const url="https://data-api.binance.vision/api/v3/klines?symbol="+symbol+"&interval=15m&limit=60";
+ const res=await fetch(url);
+ if(!res.ok)throw Error("行情请求失败");
+ const data=await res.json();
+ if(!Array.isArray(data)||data.length<30)throw Error("K线数据不足");
+ return data.map(x=>({
+  close:Number(x[4]),
+  high:Number(x[2]),
+  low:Number(x[3]),
+  time:Number(x[0])
+ }));
+}
+function signal(data){
+ const closes=data.map(x=>x.close);
+ const fast=ema(closes.slice(-30),7);
+ const slow=ema(closes.slice(-50),25);
+ const strength=rsi(closes,14);
+ const last=closes[closes.length-1];
+ if(fast>slow&&strength>50&&strength<70)return "做多";
+ if(fast<slow&&strength<50&&strength>30)return "做空";
+ return "观望";
+}
+function openPosition(symbol,side,price){
+ if(positions[symbol])return;
+ const stake=Math.max(0,Number($("stake").value));
+ if(stake<5||stake>balance)return;
+ const stop=Math.max(.1,Number($("sl").value))/100;
+ const target=Math.max(.1,Number($("tp").value))/100;
+ positions[symbol]={
+  side,entry:price,stake,
+  sl:side==="多"?price*(1-stop):price*(1+stop),
+  tp:side==="多"?price*(1+target):price*(1-target)
+ };
+ balance-=stake;
+ render();
+}
+function closePosition(symbol,price,reason){
+ const p=positions[symbol];
+ if(!p)return;
+ const change=p.side==="多"?(price-p.entry)/p.entry:(p.entry-price)/p.entry;
+ const pnl=p.stake*change;
+ balance+=p.stake+pnl;
+ history.unshift({symbol,side:p.side,pnl,reason});
+ delete positions[symbol];
+ render();
+}
+function managePosition(symbol,price){
+ const p=positions[symbol];
+ if(!p)return;
+ if(p.side==="多"){
+  if(price<=p.sl)closePosition(symbol,price,"止损");
+  else if(price>=p.tp)closePosition(symbol,price,"止盈");
+ }else{
+  if(price>=p.sl)closePosition(symbol,price,"止损");
+  else if(price<=p.tp)closePosition(symbol,price,"止盈");
+ }
+}
+async function scan(){
+ if(busy)return;
+ busy=true;
+ try{
+  for(const symbol of symbols){
+   const data=await getData(symbol);
+   const price=data[data.length-1].close;
+   const s=signal(data);
+   prices[symbol]=price;
+   signals[symbol]=s;
+   managePosition(symbol,price);
+   if(running&&!positions[symbol]){
+    if(s==="做多")openPosition(symbol,"多",price);
+    if(s==="做空")openPosition(symbol,"空",price);
+   }
   }
-}
-
-function openPosition(side){
-  if(position)return alert('请先平掉当前仓位');
-  if(!price)return alert('尚未获取行情');
-
-  const margin=Number(
-    document.getElementById('margin').value
-  );
-  const lev=Number(
-    document.getElementById('lev').value
-  );
-
-  if(!Number.isFinite(margin)||margin<=0||margin>balance)
-    return alert('保证金金额不正确或余额不足');
-
-  if(!Number.isInteger(lev)||lev<1||lev>150)
-    return alert('杠杆范围为1至150');
-
-  const notional=margin*lev;
-  const qty=notional/price;
-  const fee=notional*feeRate;
-
-  if(fee>=margin)return alert('保证金不足以覆盖开仓手续费');
-
-  balance-=margin+fee;
-
-  position={
-    side,entry:price,margin,lev,qty,
-    liq:side==='LONG'
-      ?price*(1-1/lev+maintenance)
-      :price*(1+1/lev-maintenance)
-  };
-
   render();
+  $("status").textContent=running?"自动运行中":"已停止";
+  $("status").className=running?"green":"red";
+ }catch(e){
+  $("status").textContent="行情读取失败："+e.message;
+  $("status").className="red";
+ }finally{busy=false;}
 }
-
-function calc(){
-  if(!position||!price)return null;
-
-  const p=position;
-  const direction=p.side==='LONG'?1:-1;
-  const gross=direction*(price-p.entry)*p.qty;
-  const closeFee=price*p.qty*feeRate;
-  const net=gross-closeFee;
-
-  return {gross,closeFee,net};
+function startBot(){
+ if(running)return;
+ running=true;
+ $("status").textContent="启动中";
+ scan();
+ timer=setInterval(scan,30000);
 }
-
-function closePosition(){
-  if(!position)return alert('当前没有持仓');
-
-  const p=position;
-  const result=calc();
-
-  balance+=p.margin+result.gross-result.closeFee;
-  total+=result.net;
-
-  position=null;
-  render();
+function stopBot(){
+ running=false;
+ if(timer)clearInterval(timer);
+ timer=null;
+ $("status").textContent="已停止";
+ $("status").className="red";
 }
-
 function render(){
-  document.getElementById('balance').textContent=
-    balance.toFixed(2)+' USDT';
-
-  const t=document.getElementById('total');
-  t.textContent=total.toFixed(2)+' USDT';
-  t.className=total>=0?'green':'red';
-
-  const el=document.getElementById('position');
-
-  if(!position){
-    el.innerHTML='暂无持仓';
-    return;
-  }
-
-  const p=position;
-  const r=calc();
-
-  el.innerHTML=`
-    <div class="row">
-      <span>方向</span><b>${p.side}</b>
-    </div>
-    <div class="row">
-      <span>开仓价格</span><b>${p.entry.toFixed(2)}</b>
-    </div>
-    <div class="row">
-      <span>杠杆</span><b>${p.lev}倍</b>
-    </div>
-    <div class="row">
-      <span>保证金</span><b>${p.margin.toFixed(2)} USDT</b>
-    </div>
-    <div class="row">
-      <span>预估强平价格</span><b>${p.liq.toFixed(2)}</b>
-    </div>
-    <div class="row">
-      <span>模拟净盈亏</span>
-      <b class="${r.net>=0?'green':'red'}">
-        ${r.net.toFixed(4)} USDT
-      </b>
-    </div>
-  `;
-
-  const liquidated=p.side==='LONG'
-    ?price<=p.liq:price>=p.liq;
-
-  if(liquidated){
-    total-=p.margin;
-    position=null;
-    alert('模拟触及强平价，仓位已按简化模型清算');
-    render();
-  }
+ $("balance").textContent=money(balance)+" USDT";
+ const total=history.reduce((a,b)=>a+b.pnl,0);
+ $("profit").textContent=money(total);
+ $("profit").className=total>=0?"green":"red";
+ $("count").textContent=history.length;
+ $("markets").innerHTML=symbols.map(s=>{
+  const price=prices[s];
+  return "<tr><td>"+s+"</td><td>"+(price?price.toFixed(4):"--")+"</td><td>"+(signals[s]||"等待数据")+"</td></tr>";
+ }).join("");
+ $("positions").innerHTML=Object.keys(positions).length?
+ Object.entries(positions).map(([s,p])=>
+  s+" / "+p.side+" / 入场 "+p.entry.toFixed(4)+
+  " / 止损 "+p.sl.toFixed(4)+" / 止盈 "+p.tp.toFixed(4)
+ ).join("<br>"):"暂无持仓";
+ $("history").innerHTML=history.slice(0,30).map(x=>
+ "<tr><td>"+x.symbol+"</td><td>"+x.side+"</td><td class='"+(x.pnl>=0?"green":"red")+"'>"+money(x.pnl)+"</td><td>"+x.reason+"</td></tr>"
+ ).join("");
 }
-
-setInterval(refresh,10000);
-refresh();
+render();
 </script>
-
 </body>
 </html>
-
-
