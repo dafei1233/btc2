@@ -6,57 +6,59 @@ index.html
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>QUANT V9.1</title>
+<title>QUANT V9.2</title>
 <script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080c12;color:#fff;font-family:Arial,"Microsoft YaHei",sans-serif;padding:14px}
+body{margin:0;background:#000;color:#fff;font-family:Arial,"Microsoft YaHei",sans-serif;padding:12px}
 header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 header{margin-bottom:14px}
-h2{font-size:21px;margin:0}
-.panel{background:#111923;border:1px solid #283444;border-radius:10px;padding:13px;margin-bottom:11px}
+h2{font-size:22px;margin:0;color:#fff}
+.panel{background:#080808;border:1px solid #333;border-radius:8px;padding:13px;margin-bottom:11px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.muted{color:#c3cedb;font-size:13px}
-.value{font-size:22px;font-weight:700;margin-top:7px}
-.green{color:#20e69a!important}
-.red{color:#ff5968!important}
+.muted{color:#e0e0e0;font-size:13px}
+.value{font-size:22px;font-weight:800;margin-top:7px;color:#fff}
+.green{color:#00ff91!important}
+.red{color:#ff4055!important}
 .white{color:#fff!important}
-.yellow{color:#ffd166}
-button,select,input{background:#172333;color:#fff;border:1px solid #40516a;border-radius:7px;padding:9px;font-size:14px}
-button{cursor:pointer}
-button.active{background:#1767c9;border-color:#398cff}
+.yellow{color:#ffd166!important}
+button,select,input{background:#171717;color:#fff;border:1px solid #555;border-radius:6px;padding:9px;font-size:14px}
+button{cursor:pointer;font-weight:700}
+button.active,button.primary{background:#145cbd;border-color:#398cff}
+button.danger{background:#8d1828;border-color:#d33}
 button:disabled{opacity:.45}
 .controls{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 #chart{height:290px;width:100%}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:10px 6px;text-align:left;border-bottom:1px solid #344154;white-space:nowrap;color:#fff}
-th{color:#dce6f2}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:11px 7px;text-align:left;border-bottom:1px solid #333;white-space:nowrap;color:#fff!important;font-weight:600}
+th{color:#fff!important;background:#111;font-size:13px}
 .scroll{overflow-x:auto}
-.tag{display:inline-block;padding:4px 7px;border-radius:5px;font-weight:bold}
-.long{background:#124b39;color:#54efad}
-.short{background:#59232d;color:#ff8c98}
-#logs{max-height:210px;overflow:auto;font-size:13px;line-height:1.8;color:#fff}
-.logline{border-bottom:1px solid #293444;padding:4px 0}
+.tag{display:inline-block;padding:4px 8px;border-radius:4px;font-weight:800}
+.long{background:#06452d;color:#00ff91}
+.short{background:#651622;color:#ff6678}
+#logs{max-height:240px;overflow:auto;font-size:13px;line-height:1.8;color:#fff}
+.logline{border-bottom:1px solid #292929;padding:4px 0;color:#fff}
 input{width:75px}
-button.primary{background:#1767c9}
-button.danger{background:#a42b3a}
-.smalltitle{font-size:15px;font-weight:bold}
-hr{border:0;border-top:1px solid #2b3748;margin:12px 0}
+.smalltitle{font-size:16px;font-weight:800;color:#fff}
+hr{border:0;border-top:1px solid #333;margin:12px 0}
+.stat{font-size:13px;color:#fff;margin-top:8px}
+.score{font-weight:800}
+.note{font-size:12px;color:#ddd;line-height:1.7}
 </style>
 </head>
 <body>
 
 <header>
  <div>
-  <h2>QUANT V9.1</h2>
-  <div class="muted">OKX 永续合约 · 模拟交易</div>
+  <h2>QUANT V9.2</h2>
+  <div class="muted">OKX 永续合约 · 双向模拟量化</div>
  </div>
  <div id="status" class="yellow">正在连接</div>
 </header>
 
 <div class="grid">
  <div class="panel">
-  <div class="muted">模拟账户余额</div>
+  <div class="muted">账户总权益</div>
   <div class="value" id="balance">10,000.00 U</div>
  </div>
  <div class="panel">
@@ -71,6 +73,29 @@ hr{border:0;border-top:1px solid #2b3748;margin:12px 0}
   <div class="muted">持仓浮动盈亏</div>
   <div class="value" id="floating">0.00 U</div>
  </div>
+</div>
+
+<div class="panel">
+ <div class="smalltitle">多空统计</div>
+ <div class="grid">
+  <div>
+   <div class="muted">做多次数</div>
+   <div class="value green" id="longCount">0</div>
+  </div>
+  <div>
+   <div class="muted">做空次数</div>
+   <div class="value red" id="shortCount">0</div>
+  </div>
+  <div>
+   <div class="muted">做多胜率</div>
+   <div class="value" id="longWin">0%</div>
+  </div>
+  <div>
+   <div class="muted">做空胜率</div>
+   <div class="value" id="shortWin">0%</div>
+  </div>
+ </div>
+ <div class="stat" id="directionStatus">等待策略扫描</div>
 </div>
 
 <div class="panel">
@@ -89,7 +114,7 @@ hr{border:0;border-top:1px solid #2b3748;margin:12px 0}
 <div class="panel">
  <div class="row">
   <div class="smalltitle">K线图</div>
-  <div id="chartSymbol" class="muted">BTC-USDT-SWAP</div>
+  <div class="muted" id="chartSymbol">BTC-USDT-SWAP</div>
  </div>
  <div class="controls" id="coinButtons">
   <button class="active" data-symbol="BTC-USDT-SWAP">BTC</button>
@@ -124,8 +149,8 @@ hr{border:0;border-top:1px solid #2b3748;margin:12px 0}
   <button class="primary" id="startBtn">启动模拟</button>
   <button class="danger" id="stopBtn">停止模拟</button>
  </div>
- <div class="muted" style="margin-top:10px">
-  扫描间隔10秒；每分钟最多开仓3笔。没有合适信号时不会强行开仓。
+ <div class="note" style="margin-top:10px">
+  每10秒扫描一次；每分钟最多开仓3笔。多空独立评分，信号不足则观望。刷新后恢复账户，但不会自动开新仓。
  </div>
 </div>
 
@@ -168,16 +193,17 @@ const symbols=[
  "BTC-USDT-SWAP","ETH-USDT-SWAP","SOL-USDT-SWAP",
  "BNB-USDT-SWAP","XRP-USDT-SWAP"
 ];
+const STORAGE_KEY="quant92_full_state";
 
 let prices={};
 let signals={};
+let scores={};
 let positions=[];
 let history=[];
+let logs=[];
 let realized=0;
 let running=false;
 let scanTimer=null;
-let priceTimer=null;
-let candleTimer=null;
 let selectedSymbol="BTC-USDT-SWAP";
 let selectedPeriod="1m";
 let chart=null;
@@ -186,21 +212,108 @@ let busy=false;
 let minuteKey="";
 let minuteTrades=0;
 let lastOpenTime=0;
+let lastScanTime=0;
+let initialBalance=10000;
 
 const $=id=>document.getElementById(id);
-const fmt=n=>Number(n).toLocaleString("en-US",{maximumFractionDigits:5});
+const fmt=n=>Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:5});
 const coin=s=>s.split("-")[0];
 const apiBase="https://www.okx.com";
 
-function log(message,type="normal"){
+function saveData(){
+ try{
+  localStorage.setItem(STORAGE_KEY,JSON.stringify({
+   version:92,
+   initialBalance,
+   realized,
+   positions,
+   history:history.slice(0,200),
+   logs:logs.slice(0,500),
+   settings:{
+    margin:$("margin").value,
+    minLev:$("minLev").value,
+    maxLev:$("maxLev").value,
+    sl:$("sl").value,
+    tp:$("tp").value,
+    maxTrades:$("maxTrades").value
+   },
+   selectedSymbol,
+   selectedPeriod,
+   minuteKey,
+   minuteTrades,
+   lastOpenTime
+  }));
+ }catch(e){
+  console.error("保存失败",e);
+ }
+}
+
+function restoreData(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");
+  if(!saved)return;
+
+  if(Number(saved.version)!==92){
+   log("检测到旧版本数据，保留原有V9.1记录；新版本从新账户开始。");
+   return;
+  }
+
+  initialBalance=Number(saved.initialBalance)||10000;
+  realized=Number(saved.realized)||0;
+  positions=Array.isArray(saved.positions)?saved.positions:[];
+  history=Array.isArray(saved.history)?saved.history:[];
+  logs=Array.isArray(saved.logs)?saved.logs:[];
+
+  if(saved.settings){
+   Object.keys(saved.settings).forEach(k=>{
+    if($(k))$(k).value=saved.settings[k];
+   });
+  }
+
+  if(symbols.includes(saved.selectedSymbol))selectedSymbol=saved.selectedSymbol;
+  if(["1m","5m","15m","1H"].includes(saved.selectedPeriod))selectedPeriod=saved.selectedPeriod;
+
+  minuteKey=saved.minuteKey||"";
+  minuteTrades=Number(saved.minuteTrades)||0;
+  lastOpenTime=Number(saved.lastOpenTime)||0;
+
+  $("coinButtons").querySelectorAll("button").forEach(b=>{
+   b.classList.toggle("active",b.dataset.symbol===selectedSymbol);
+  });
+  $("periodButtons").querySelectorAll("button").forEach(b=>{
+   b.classList.toggle("active",b.dataset.period===selectedPeriod);
+  });
+  $("chartSymbol").textContent=selectedSymbol;
+
+  $("logs").innerHTML="";
+  logs.forEach(item=>addLogToPage(item.message,item.time,item.type));
+
+  log("已恢复本地账户、持仓、交易记录和运行日志。");
+ }catch(e){
+  console.error("恢复数据失败",e);
+ }
+}
+
+function addLogToPage(message,time,type){
  const el=$("logs");
  const line=document.createElement("div");
  line.className="logline";
- const color=type==="good"?"#20e69a":type==="bad"?"#ff5968":"#fff";
- line.style.color=color;
- line.textContent=new Date().toLocaleTimeString()+"  "+message;
+ line.style.color=type==="good"?"#00ff91":type==="bad"?"#ff4055":"#fff";
+ line.textContent=(time||new Date().toLocaleTimeString())+"  "+message;
  el.prepend(line);
  while(el.children.length>500)el.removeChild(el.lastChild);
+}
+
+function log(message,type="normal"){
+ const item={
+  time:new Date().toLocaleTimeString(),
+  message:String(message),
+  type
+ };
+ logs.unshift(item);
+ logs=logs.slice(0,500);
+ addLogToPage(item.message,item.time,item.type);
+ saveData();
 }
 
 async function api(path){
@@ -219,16 +332,16 @@ function initChart(){
  chart=LightweightCharts.createChart($("chart"),{
   width:$("chart").clientWidth,
   height:290,
-  layout:{background:{color:"#111923"},textColor:"#ffffff"},
-  grid:{vertLines:{color:"#263444"},horzLines:{color:"#263444"}},
-  rightPriceScale:{borderColor:"#40516a"},
-  timeScale:{borderColor:"#40516a",timeVisible:true,secondsVisible:false},
+  layout:{background:{color:"#000000"},textColor:"#ffffff"},
+  grid:{vertLines:{color:"#222"},horzLines:{color:"#222"}},
+  rightPriceScale:{borderColor:"#555"},
+  timeScale:{borderColor:"#555",timeVisible:true,secondsVisible:false},
   crosshair:{mode:1}
  });
  candleSeries=chart.addCandlestickSeries({
-  upColor:"#20df91",downColor:"#ff5968",
-  borderUpColor:"#20df91",borderDownColor:"#ff5968",
-  wickUpColor:"#20df91",wickDownColor:"#ff5968"
+  upColor:"#00df91",downColor:"#ff4055",
+  borderUpColor:"#00df91",borderDownColor:"#ff4055",
+  wickUpColor:"#00df91",wickDownColor:"#ff4055"
  });
  window.addEventListener("resize",()=>{
   if(chart)chart.applyOptions({width:$("chart").clientWidth});
@@ -271,6 +384,7 @@ async function loadPrices(){
   $("status").className="green";
   $("updated").textContent="更新于 "+new Date().toLocaleTimeString();
   renderMarket();
+  checkPositions();
   updatePnL();
  }catch(e){
   $("status").textContent="行情连接失败";
@@ -294,23 +408,35 @@ function renderMarket(){
  }).join("");
 }
 
+function ema(values,period){
+ const k=2/(period+1);
+ let value=values.slice(0,period).reduce((a,b)=>a+b,0)/period;
+ for(let i=period;i<values.length;i++){
+  value=values[i]*k+value*(1-k);
+ }
+ return value;
+}
+
 async function getIndicators(s){
  const candles=await api(
-  "/api/v5/market/candles?instId="+s+"&bar=1m&limit=60"
+  "/api/v5/market/candles?instId="+s+"&bar=1m&limit=80"
  );
- const arr=candles.map(x=>({
-  close:Number(x[4]),volume:Number(x[5])
- })).reverse();
+
+ // OKX返回数据通常是倒序；只使用已经收盘的K线
+ const arr=candles
+  .filter(x=>String(x[8])==="1")
+  .map(x=>({close:Number(x[4]),volume:Number(x[5])}))
+  .reverse();
+
  const c=arr.map(x=>x.close);
  const v=arr.map(x=>x.volume);
- if(c.length<30)throw new Error("K线数量不足");
+ if(c.length<30)throw new Error("已收盘K线数量不足");
 
- function ema(values,period){
-  const k=2/(period+1);
-  let value=values.slice(0,period).reduce((a,b)=>a+b,0)/period;
-  for(let i=period;i<values.length;i++)value=values[i]*k+value*(1-k);
-  return value;
- }
+ const fast=ema(c,9);
+ const slow=ema(c,21);
+ const previousFast=ema(c.slice(0,-3),9);
+ const previousSlow=ema(c.slice(0,-3),21);
+
  let gains=0,losses=0;
  for(let i=c.length-14;i<c.length;i++){
   const diff=c[i]-c[i-1];
@@ -318,27 +444,46 @@ async function getIndicators(s){
   else losses-=diff;
  }
  const rsi=losses===0?100:100-100/(1+gains/losses);
- const fast=ema(c,9);
- const slow=ema(c,21);
- const momentum=(c.at(-1)-c.at(-5))/c.at(-5)*100;
- const avgVolume=v.slice(-20).reduce((a,b)=>a+b,0)/20;
- const volumeRatio=v.at(-1)/Math.max(avgVolume,0.000001);
- return {rsi,fast,slow,momentum,volumeRatio};
+ const momentum=(c[c.length-1]-c[c.length-5])/c[c.length-5]*100;
+ const avgVolume=v.slice(-21,-1).reduce((a,b)=>a+b,0)/20;
+ const volumeRatio=v[v.length-1]/Math.max(avgVolume,0.000001);
+
+ return {rsi,fast,slow,previousFast,previousSlow,momentum,volumeRatio};
 }
 
+// 独立计算多头与空头分数，规则完全对称
 function getSignal(d){
- let score=0;
- if(d.fast>d.slow)score++;
- if(d.fast<d.slow)score--;
- if(d.momentum>0.025)score++;
- if(d.momentum< -0.025)score--;
- if(d.rsi>52&&d.rsi<75)score++;
- if(d.rsi<48&&d.rsi>25)score--;
- if(d.volumeRatio>1.05)score+=Math.sign(d.momentum);
- if(score>=2)return "LONG";
- if(score<=-2)return "SHORT";
+ let longScore=0;
+ let shortScore=0;
+
+ if(d.fast>d.slow)longScore+=2;
+ if(d.fast<d.slow)shortScore+=2;
+
+ if(d.fast>d.previousFast)longScore++;
+ if(d.fast<d.previousFast)shortScore++;
+
+ if(d.slow>d.previousSlow)longScore++;
+ if(d.slow<d.previousSlow)shortScore++;
+
+ if(d.momentum>0.025)longScore+=2;
+ if(d.momentum< -0.025)shortScore+=2;
+
+ if(d.rsi>50&&d.rsi<70)longScore+=2;
+ if(d.rsi<50&&d.rsi>30)shortScore+=2;
+
+ if(d.volumeRatio>1.05){
+  if(d.momentum>0)longScore++;
+  if(d.momentum<0)shortScore++;
+ }
+
+ scores[currentScanningSymbol]={longScore,shortScore};
+
+ if(longScore>=5&&longScore-shortScore>=2)return "LONG";
+ if(shortScore>=5&&shortScore-longScore>=2)return "SHORT";
  return "WAIT";
 }
+
+let currentScanningSymbol="";
 
 function getLeverage(){
  const min=Math.max(1,Number($("minLev").value)||80);
@@ -350,15 +495,28 @@ function openPosition(s,dir){
  const p=prices[s];
  const margin=Number($("margin").value);
  if(!p||!p.price||margin<=0)return;
+
+ if(positions.some(x=>x.symbol===s))return;
+
+ const occupied=positions.reduce((sum,x)=>sum+x.margin,0);
+ const available=initialBalance+realized-occupied;
+ if(margin>available){
+  log("可用模拟资金不足，暂不为"+coin(s)+"开仓","bad");
+  return;
+ }
+
  const leverage=getLeverage();
  positions.push({
   symbol:s,dir,entry:p.price,price:p.price,
   margin,leverage,notional:margin*leverage,
   openTime:Date.now()
  });
+
  lastOpenTime=Date.now();
  log("模拟开仓 "+coin(s)+" "+(dir==="LONG"?"做多":"做空")+
-  "，保证金 "+margin+" U，杠杆 "+leverage+"倍","good");
+  "，保证金 "+margin+" U，杠杆 "+leverage+"倍",
+  dir==="LONG"?"good":"bad");
+ saveData();
  renderPositions();
 }
 
@@ -375,30 +533,39 @@ function checkPositions(){
  [...positions].forEach(p=>{
   const current=prices[p.symbol]?.price;
   if(!current)return;
+
   p.price=current;
   const change=p.dir==="LONG"?
    (current-p.entry)/p.entry:(p.entry-current)/p.entry;
+
+  // 简化强平模型：仅用于模拟风险提示，不代表交易所真实强平价格
   const liquidation=0.9/p.leverage;
   let reason="";
+
   if(change<=-liquidation)reason="模拟强平";
   else if(change<=-Number($("sl").value)/100)reason="止损";
   else if(change>=Number($("tp").value)/100)reason="止盈";
+
   if(reason)closePosition(p,reason);
  });
+ saveData();
 }
 
 function closePosition(p,reason){
  const index=positions.indexOf(p);
  if(index<0)return;
+
  const pnl=calcPnl(p);
  const exit=prices[p.symbol]?.price||p.price;
  positions.splice(index,1);
  realized+=pnl;
+
  history.unshift({
-  time:new Date().toLocaleTimeString(),
+  time:new Date().toLocaleString(),
   symbol:p.symbol,dir:p.dir,entry:p.entry,exit,pnl,reason
  });
  history=history.slice(0,200);
+
  saveData();
  log(coin(p.symbol)+" "+reason+"，本次盈亏 "+fmt(pnl)+" U",
   pnl>=0?"good":"bad");
@@ -410,15 +577,22 @@ function closePosition(p,reason){
 function updatePnL(){
  const floating=positions.reduce((sum,p)=>sum+calcPnl(p),0);
  const total=realized+floating;
- $("balance").textContent=fmt(10000+realized)+" U";
+ const occupied=positions.reduce((sum,p)=>sum+p.margin,0);
+ const equity=initialBalance+realized+floating;
+
+ $("balance").textContent=fmt(equity)+" U";
  $("realized").textContent=(realized>=0?"+":"")+fmt(realized)+" U";
  $("floating").textContent=(floating>=0?"+":"")+fmt(floating)+" U";
  $("totalPnl").textContent=(total>=0?"+":"")+fmt(total)+" U";
+
  $("realized").className="value "+(realized>=0?"green":"red");
  $("floating").className="value "+(floating>=0?"green":"red");
  $("totalPnl").className="value "+(total>=0?"green":"red");
+ $("balance").className="value "+(equity>=initialBalance?"green":"red");
+
  $("positionCount").textContent=positions.length+"笔";
  renderPositions();
+ updateDirectionStats();
 }
 
 function renderPositions(){
@@ -426,6 +600,7 @@ function renderPositions(){
   $("positionRows").innerHTML='<tr><td colspan="6">暂无持仓</td></tr>';
   return;
  }
+
  $("positionRows").innerHTML=positions.map(p=>{
   const pnl=calcPnl(p);
   return `<tr>
@@ -444,6 +619,7 @@ function renderHistory(){
   $("historyRows").innerHTML='<tr><td colspan="7">暂无交易记录</td></tr>';
   return;
  }
+
  $("historyRows").innerHTML=history.map(h=>`
   <tr>
    <td>${h.time}</td>
@@ -457,33 +633,73 @@ function renderHistory(){
  `).join("");
 }
 
+function updateDirectionStats(){
+ const longTrades=history.filter(x=>x.dir==="LONG");
+ const shortTrades=history.filter(x=>x.dir==="SHORT");
+
+ const longWins=longTrades.filter(x=>x.pnl>0).length;
+ const shortWins=shortTrades.filter(x=>x.pnl>0).length;
+
+ $("longCount").textContent=longTrades.length;
+ $("shortCount").textContent=shortTrades.length;
+ $("longWin").textContent=(longTrades.length?fmt(longWins/longTrades.length*100):"0")+"%";
+ $("shortWin").textContent=(shortTrades.length?fmt(shortWins/shortTrades.length*100):"0")+"%";
+
+ const total=longTrades.length+shortTrades.length;
+ if(total>=6){
+  const ratio=longTrades.length/total;
+  if(ratio>0.75)$("directionStatus").textContent="提醒：历史做多比例偏高，请检查市场趋势及策略信号。";
+  else if(ratio<0.25)$("directionStatus").textContent="提醒：历史做空比例偏高，请检查市场趋势及策略信号。";
+  else $("directionStatus").textContent="多空交易比例目前较为均衡。";
+ }else{
+  $("directionStatus").textContent="交易样本不足，暂不判断多空偏向。";
+ }
+}
+
 async function scan(){
  if(!running||busy)return;
  busy=true;
+
  const now=new Date();
  const key=now.getHours()+":"+now.getMinutes();
- if(key!==minuteKey){minuteKey=key;minuteTrades=0}
+ if(key!==minuteKey){
+  minuteKey=key;
+  minuteTrades=0;
+ }
+
  try{
   for(const s of symbols){
    if(!running)break;
+
    try{
+    currentScanningSymbol=s;
     const d=await getIndicators(s);
     const sig=getSignal(d);
     signals[s]=sig;
+
+    const score=scores[s]||{longScore:0,shortScore:0};
+
     if(positions.some(p=>p.symbol===s))continue;
+
     const cap=Math.min(3,Math.max(1,Number($("maxTrades").value)||3));
+
     if(sig!=="WAIT"&&minuteTrades<cap&&Date.now()-lastOpenTime>=8000){
      openPosition(s,sig);
      minuteTrades++;
     }
+
+    log(coin(s)+" 扫描：多头"+score.longScore+
+     "分 / 空头"+score.shortScore+"分 / "+sig);
    }catch(e){
     log(coin(s)+" 指标读取失败："+e.message,"bad");
    }
   }
+
   checkPositions();
   renderMarket();
   updatePnL();
   log("本轮扫描完成；本分钟已开仓 "+minuteTrades+" 笔");
+  saveData();
  }finally{
   busy=false;
  }
@@ -504,24 +720,7 @@ function stopBot(){
  clearInterval(scanTimer);
  $("startBtn").disabled=false;
  log("模拟策略已停止；未平仓持仓继续保留");
-}
-
-function saveData(){
- try{
-  localStorage.setItem("quant91",JSON.stringify({
-   realized,history
-  }));
- }catch(e){}
-}
-
-function restoreData(){
- try{
-  const saved=JSON.parse(localStorage.getItem("quant91")||"{}");
-  realized=Number(saved.realized)||0;
-  history=Array.isArray(saved.history)?saved.history:[];
- }catch(e){}
- renderHistory();
- updatePnL();
+ saveData();
 }
 
 $("startBtn").onclick=startBot;
@@ -531,12 +730,19 @@ $("clearHistory").onclick=()=>{
  if(confirm("确定清空交易记录？")){
   history=[];
   renderHistory();
+  updateDirectionStats();
   saveData();
   log("交易记录已清空");
  }
 };
 
-$("clearLogs").onclick=()=>{$("logs").innerHTML="";};
+$("clearLogs").onclick=()=>{
+ if(confirm("确定清空运行日志？")){
+  logs=[];
+  $("logs").innerHTML="";
+  saveData();
+ }
+};
 
 $("coinButtons").querySelectorAll("button").forEach(btn=>{
  btn.onclick=()=>{
@@ -545,6 +751,7 @@ $("coinButtons").querySelectorAll("button").forEach(btn=>{
   btn.classList.add("active");
   $("chartSymbol").textContent=selectedSymbol;
   loadCandles();
+  saveData();
  };
 });
 
@@ -554,21 +761,34 @@ $("periodButtons").querySelectorAll("button").forEach(btn=>{
   $("periodButtons").querySelectorAll("button").forEach(x=>x.classList.remove("active"));
   btn.classList.add("active");
   loadCandles();
+  saveData();
  };
+});
+
+["margin","minLev","maxLev","sl","tp","maxTrades"].forEach(id=>{
+ $(id).addEventListener("change",()=>{
+  saveData();
+  log("交易设置已保存");
+ });
 });
 
 initChart();
 restoreData();
+renderHistory();
+updatePnL();
 loadPrices();
 loadCandles();
 
-priceTimer=setInterval(()=>{
+setInterval(()=>{
  loadPrices();
- checkPositions();
- updatePnL();
 },3000);
 
-candleTimer=setInterval(loadCandles,15000);
+setInterval(()=>{
+ loadCandles();
+},15000);
+
+// 页面关闭或刷新前保存账户状态
+window.addEventListener("beforeunload",saveData);
 </script>
 </body>
 </html>
