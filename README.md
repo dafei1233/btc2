@@ -1,54 +1,45 @@
-
+湾角赌神
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>QUANT V10.0 澳门六合彩分析</title>
+<title>QUANT V10.1</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#050505;color:#f5f5f5;font-family:Arial,"Microsoft YaHei",sans-serif;padding:14px}
-header{padding:15px 0;border-bottom:1px solid #292929;margin-bottom:16px}
-h1{font-size:24px;margin:0;color:#fff;letter-spacing:1px}
-.sub{font-size:12px;color:#999;margin-top:7px}
+body{margin:0;background:#000;color:#fff;font-family:Arial,"Microsoft YaHei",sans-serif;padding:13px}
+header{padding:12px 2px 17px;border-bottom:1px solid #292929;margin-bottom:14px}
+h1{font-size:25px;margin:0;letter-spacing:1px}
 h2{font-size:16px;margin:0 0 13px}
-h3{font-size:14px;margin:0 0 10px;color:#ddd}
-.panel{background:#111;border:1px solid #292929;border-radius:12px;padding:15px;margin-bottom:13px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h3{font-size:13px;color:#ccc;margin:16px 0 9px}
+.yellow{color:#ffd34e}.green{color:#22dc85}.red{color:#ff5252}
 .muted{color:#aaa;font-size:12px}
-.white{color:#fff}
-.green{color:#20df85}
-.red{color:#ff5252}
-.yellow{color:#ffd34e}
-button,select{background:#202020;color:#fff;border:1px solid #444;border-radius:8px;padding:10px;font-size:13px}
-button:active{background:#444}
-button.primary{background:#b38b22;color:#000;border:0;font-weight:bold}
+.panel{background:#090909;border:1px solid #303030;border-radius:11px;padding:14px;margin-bottom:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:9px}
+button,select{background:#191919;color:#fff;border:1px solid #555;border-radius:7px;padding:9px;font-size:13px}
+button.primary{background:#d2a52e;color:#000;font-weight:bold;border:0}
 button:disabled{opacity:.5}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
-.stat{background:#191919;border-radius:9px;padding:12px}
-.stat b{display:block;font-size:22px;margin-top:7px;color:#fff}
-.ballrow{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
-.ball{width:43px;height:43px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#fff;font-size:15px}
-.ball.redball{background:#d93636}
-.ball.blueball{background:#2869d5}
-.ball.greenball{background:#168e55}
-.ball.goldball{background:#a9821b}
-.score{font-size:11px;color:#aaa;margin-top:5px}
-.item{padding:11px 0;border-bottom:1px solid #292929}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:#151515;border:1px solid #292929;border-radius:8px;padding:11px}
+.stat b{display:block;font-size:20px;margin-top:7px}
+.balls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.ball{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:14px;color:#fff}
+.rb{background:#c82f38}.bb{background:#2363c7}.gb{background:#16844d}
+.gold{background:#a77d19}
+.tag{display:inline-block;background:#222;border:1px solid #383838;border-radius:6px;padding:7px 9px;margin:3px;color:#eee}
+.item{padding:10px 0;border-bottom:1px solid #292929}
 .item:last-child{border:0}
-.bar{height:6px;background:#292929;border-radius:5px;overflow:hidden;margin-top:7px}
-.bar span{display:block;height:100%;background:#d5a72d}
-table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}
-th,td{padding:11px 8px;border-bottom:1px solid #292929;text-align:left}
-th{color:#aaa;font-weight:normal}
+.bar{height:6px;background:#292929;border-radius:5px;margin-top:7px;overflow:hidden}
+.bar span{display:block;height:100%;background:#d2a52e}
+.score{font-size:11px;color:#aaa;margin-top:5px}
 .scroll{overflow-x:auto}
-.status{font-size:12px;color:#aaa;line-height:1.8}
-.tag{background:#252525;border-radius:5px;padding:4px 7px;font-size:11px;color:#ddd}
-.note{font-size:11px;line-height:1.8;color:#888}
-.bigscore{font-size:28px;color:#ffd34e;font-weight:bold}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-canvas{width:100%;height:180px;display:block}
-footer{text-align:center;color:#666;font-size:11px;padding:15px}
+table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap;background:#090909;color:#fff}
+th,td{padding:11px 7px;border-bottom:1px solid #292929;text-align:left;background:#090909}
+th{color:#ddd;background:#151515}
+.status{font-size:12px;line-height:1.9;color:#ccc;overflow-wrap:anywhere}
+.note{font-size:11px;color:#999;line-height:1.8;margin-top:10px}
+canvas{width:100%;height:180px}
+footer{text-align:center;color:#777;font-size:11px;padding:16px}
 </style>
 </head>
 <body>
@@ -56,44 +47,38 @@ footer{text-align:center;color:#666;font-size:11px;padding:15px}
 <header>
  <div class="row">
   <div>
-   <h1>QUANT <span class="yellow">V10.0</span></h1>
-   <div class="sub">MACAU MARK SIX · DATA ANALYSIS SYSTEM</div>
+   <h1>QUANT <span class="yellow">V10.1</span></h1>
+   <div class="muted" style="margin-top:6px">MACAU MARK SIX ANALYSIS SYSTEM</div>
   </div>
-  <span class="tag">单文件版</span>
+  <span class="tag">PRIVATE</span>
  </div>
 </header>
 
 <div class="panel">
  <div class="row">
-  <h2>数据中心</h2>
-  <button class="primary" onclick="loadData()">立即更新</button>
+  <h2>开奖数据中心</h2>
+  <button class="primary" id="refresh" onclick="loadData()">立即更新</button>
  </div>
- <div class="status" id="status">正在连接开奖记录数据源...</div>
- <div class="row" style="margin-top:9px">
-  <span class="muted">最新期号</span>
-  <b id="issue" class="yellow">读取中</b>
- </div>
- <div class="row" style="margin-top:8px">
-  <span class="muted">开奖日期</span>
-  <b id="drawdate">--</b>
- </div>
- <div class="row" style="margin-top:8px">
-  <span class="muted">历史数据总期数</span>
-  <b id="total">--</b>
- </div>
+ <div class="status" id="status">正在连接数据源...</div>
+ <div class="item row"><span class="muted">最新期号</span><b class="yellow" id="issue">--</b></div>
+ <div class="item row"><span class="muted">开奖日期</span><b id="date">--</b></div>
+ <div class="item row"><span class="muted">历史期数</span><b id="total">--</b></div>
+ <div class="item row"><span class="muted">数据更新时间</span><b id="updateTime">--</b></div>
+ <div class="note" id="freshNote">数据以公开档案为准。</div>
 </div>
 
 <div class="panel">
- <h2>最新开奖记录</h2>
- <div id="latestBalls" class="ballrow">
-  <span class="muted">等待数据...</span>
- </div>
- <div class="muted" id="latestInfo">正码六个 + 特码一个</div>
+ <h2>最新开奖结果</h2>
+ <div class="muted">六个平码</div>
+ <div class="balls" id="mainBalls">等待数据</div>
+ <div class="muted">特码</div>
+ <div class="balls" id="specialBall">等待数据</div>
+ <div class="muted" id="latestZodiac"></div>
 </div>
 
 <div class="panel">
  <div class="row">
-  <h2>分析范围</h2>
+  <h2>统计周期</h2>
   <select id="period" onchange="renderAll()">
    <option value="50">最近50期</option>
    <option value="100" selected>最近100期</option>
@@ -102,87 +87,94 @@ footer{text-align:center;color:#666;font-size:11px;padding:15px}
   </select>
  </div>
  <div class="grid">
-  <div class="stat">
-   <span class="muted">统计期数</span>
-   <b id="periodCount">--</b>
-  </div>
-  <div class="stat">
-   <span class="muted">数据状态</span>
-   <b class="green" id="dataState" style="font-size:16px">等待</b>
-  </div>
+  <div class="stat"><span class="muted">统计期数</span><b id="periodCount">--</b></div>
+  <div class="stat"><span class="muted">分析状态</span><b class="green" id="analysisState">等待</b></div>
  </div>
 </div>
 
 <div class="panel">
- <h2>精选号码分析</h2>
- <div class="muted">依据历史频率、近期频率和遗漏情况计算综合评分</div>
-
- <h3 style="margin-top:17px">精选3码</h3>
- <div id="pick3" class="ballrow"></div>
- <div id="score3" class="score"></div>
-
- <h3 style="margin-top:20px">精选6码</h3>
- <div id="pick6" class="ballrow"></div>
- <div id="score6" class="score"></div>
-
- <h3 style="margin-top:20px">精选10码</h3>
- <div id="pick10" class="ballrow"></div>
- <div id="score10" class="score"></div>
+ <h2>下期特码号码分析</h2>
+ <div class="muted">只统计历期特码，不混入平码</div>
+ <h3>特码精选3码</h3>
+ <div class="balls" id="sp3"></div>
+ <div class="score" id="sp3score"></div>
+ <h3>特码精选6码</h3>
+ <div class="balls" id="sp6"></div>
+ <div class="score" id="sp6score"></div>
+ <h3>特码精选10码</h3>
+ <div class="balls" id="sp10"></div>
+ <div class="score" id="sp10score"></div>
 </div>
 
 <div class="panel">
- <h2>理论概率计算</h2>
- <div class="item">
-  <div class="row"><b>选择3个号码</b><b class="green" id="prob3">--</b></div>
-  <div class="muted">至少一个号码出现在当期7个开奖号码中</div>
- </div>
- <div class="item">
-  <div class="row"><b>选择6个号码</b><b class="green" id="prob6">--</b></div>
-  <div class="muted">至少一个号码出现在当期7个开奖号码中</div>
- </div>
- <div class="item">
-  <div class="row"><b>选择10个号码</b><b class="green" id="prob10">--</b></div>
-  <div class="muted">至少一个号码出现在当期7个开奖号码中</div>
- </div>
- <div class="note">
-  按49选7、每期不重复抽取计算。以上是理论覆盖概率，不是AI预测准确率，也不是保证中奖的概率。
- </div>
+ <h2>下期平码号码分析</h2>
+ <div class="muted">只统计每期前六个平码</div>
+ <h3>平码精选3码</h3>
+ <div class="balls" id="main3"></div>
+ <div class="score" id="main3score"></div>
+ <h3>平码精选6码</h3>
+ <div class="balls" id="main6"></div>
+ <div class="score" id="main6score"></div>
+ <h3>平码精选10码</h3>
+ <div class="balls" id="main10"></div>
+ <div class="score" id="main10score"></div>
 </div>
 
 <div class="panel">
- <h2>生肖分析中心</h2>
- <div class="muted">按历史开奖记录中每个号码所附生肖属性统计</div>
- <h3 style="margin-top:17px">生肖精选3个</h3>
- <div id="zodiac3" class="ballrow"></div>
- <h3 style="margin-top:18px">生肖精选6个</h3>
- <div id="zodiac6" class="ballrow"></div>
- <div id="zodiacStats" style="margin-top:12px"></div>
- <div class="note">生肖历史频率会受到年份生肖对应关系变化的影响，仅作历史统计。</div>
+ <h2>特码理论概率</h2>
+ <div class="item row"><span>选择3码，命中特码</span><b class="green">6.12%</b></div>
+ <div class="item row"><span>选择6码，命中特码</span><b class="green">12.24%</b></div>
+ <div class="item row"><span>选择10码，命中特码</span><b class="green">20.41%</b></div>
+ <h2 style="margin-top:18px">平码理论概率</h2>
+ <div class="item row"><span>3码至少中一个平码</span><b class="green" id="mp3">--</b></div>
+ <div class="item row"><span>6码至少中一个平码</span><b class="green" id="mp6">--</b></div>
+ <div class="item row"><span>10码至少中一个平码</span><b class="green" id="mp10">--</b></div>
+ <div class="note">假设每期从49个号码中不重复抽取6个平码和1个特码。理论概率不代表历史评分，也不代表下一期一定命中。</div>
 </div>
 
 <div class="panel">
- <h2>49个号码冷热分析</h2>
+ <h2>下期平码生肖分析</h2>
+ <div class="muted">只统计六个平码对应的生肖</div>
+ <h3>平码精选3肖</h3>
+ <div id="mainZ3"></div>
+ <h3>平码精选6肖</h3>
+ <div id="mainZ6"></div>
+ <div id="mainZstats"></div>
+</div>
+
+<div class="panel">
+ <h2>下期特码生肖分析</h2>
+ <div class="muted">只统计特码对应的生肖</div>
+ <h3>特码精选3肖</h3>
+ <div id="spZ3"></div>
+ <h3>特码精选6肖</h3>
+ <div id="spZ6"></div>
+ <div id="spZstats"></div>
+</div>
+
+<div class="panel">
+ <h2>49号码冷热与遗漏</h2>
  <div class="row">
-  <span class="muted">号码 · 出现次数 · 当前遗漏</span>
-  <select id="sortMode" onchange="renderNumbers()">
+  <span class="muted">号码历史数据</span>
+  <select id="sort" onchange="renderNumbers()">
    <option value="score">综合评分</option>
    <option value="freq">出现次数</option>
-   <option value="gap">遗漏次数</option>
+   <option value="gap">遗漏期数</option>
    <option value="number">号码顺序</option>
   </select>
  </div>
- <div id="numberStats" style="margin-top:10px"></div>
+ <div id="numberList"></div>
 </div>
 
 <div class="panel">
- <h2>波色 / 大小 / 单双</h2>
+ <h2>波色 / 大小 / 单双统计</h2>
  <div id="distribution"></div>
 </div>
 
 <div class="panel">
- <h2>历史开奖走势</h2>
- <canvas id="trend" width="700" height="220"></canvas>
- <div class="muted">展示最近开奖中各号码的出现情况</div>
+ <h2>近期号码走势</h2>
+ <canvas id="chart" width="700" height="220"></canvas>
+ <div class="muted">最近30期平码与特码出现次数合计</div>
 </div>
 
 <div class="panel">
@@ -192,355 +184,311 @@ footer{text-align:center;color:#666;font-size:11px;padding:15px}
  </div>
  <div class="scroll">
   <table>
-   <thead>
-    <tr><th>期号</th><th>日期</th><th>开奖号码</th></tr>
-   </thead>
-   <tbody id="historyTable">
-    <tr><td colspan="3">等待数据...</td></tr>
-   </tbody>
+   <thead><tr><th>期号</th><th>日期</th><th>平码</th><th>特码</th></tr></thead>
+   <tbody id="history"></tbody>
   </table>
  </div>
 </div>
 
 <div class="panel">
- <h2>系统运行日志</h2>
- <div id="logs" class="status">系统启动中...</div>
+ <h2>运行日志</h2>
+ <div class="status" id="logs">系统启动中...</div>
 </div>
 
 <footer>
- QUANT V10.0 · 数据分析与学习工具<br>
- 数据来源：marksixdata 开奖历史数据集<br>
- 开奖结果以官方公布为准
+QUANT V10.1 · 历史数据分析工具<br>
+数据来源：369777开奖数据统计、marksixdata<br>
+数据仅供统计研究，不构成投注建议
 </footer>
 
 <script>
-const DATA_URLS=[
- "https://raw.githubusercontent.com/marksixdata/marksix-draws-dataset/main/data/macau.json",
- "https://369777.cc/api/history-macau.json"
-];
+const API={
+ history:"https://369777.cc/api/history-macau.json",
+ latest:"https://369777.cc/api/latest.json",
+ backup:"https://raw.githubusercontent.com/marksixdata/marksix-draws-dataset/main/data/macau.json"
+};
 
 let allData=[];
-let currentRows=[];
-let numberResults=[];
-let zodiacResults=[];
+let rows=[];
+let spStats=[];
+let mainStats=[];
+let mainZ=[];
+let spZ=[];
 let logs=[];
 
-const zodiacNames=["鼠","牛","虎","兔","龙","蛇","马","羊","猴","鸡","狗","猪"];
-
-function log(msg){
- const t=new Date().toLocaleTimeString("zh-CN");
- logs.unshift(t+"  "+msg);
+function log(s){
+ logs.unshift(new Date().toLocaleTimeString()+"  "+s);
  logs=logs.slice(0,15);
- document.getElementById("logs").innerHTML=
- logs.map(x=>"<div>"+escapeHTML(x)+"</div>").join("");
+ document.getElementById("logs").innerHTML=logs.map(esc).join("<br>");
 }
-
-function escapeHTML(v){
- return String(v??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-
-function getNumbers(r){
- let n=r.numbers;
- if(!Array.isArray(n)){
-  n=[r.n1,r.n2,r.n3,r.n4,r.n5,r.n6];
- }
- n=n.map(Number).filter(x=>x>=1&&x<=49);
- const sp=Number(r.special);
- if(sp>=1&&sp<=49)n.push(sp);
- return n;
+function unwrap(obj){
+ if(Array.isArray(obj))return obj;
+ if(obj && Array.isArray(obj.data))return obj.data;
+ if(obj && Array.isArray(obj.results))return obj.results;
+ if(obj && Array.isArray(obj.draws))return obj.draws;
+ if(obj && obj.macau)return unwrap(obj.macau);
+ if(obj && obj.Macau)return unwrap(obj.Macau);
+ if(obj && obj.latest)return unwrap(obj.latest);
+ if(obj && obj.issue)return [obj];
+ return [];
 }
-
-function normalize(data){
- if(!Array.isArray(data)){
-  if(Array.isArray(data.data))data=data.data;
-  else if(Array.isArray(data.results))data=data.results;
-  else if(Array.isArray(data.draws))data=data.draws;
-  else throw new Error("数据格式不正确");
- }
- return data.map(r=>{
-  const nums=getNumbers(r);
+function normalize(raw){
+ return unwrap(raw).map(r=>{
+  const nums=Array.isArray(r.numbers)?r.numbers:
+   [r.n1,r.n2,r.n3,r.n4,r.n5,r.n6];
+  const main=nums.map(Number).filter(n=>n>=1&&n<=49).slice(0,6);
+  const special=Number(r.special);
+  if(main.length!==6||special<1||special>49)return null;
+  const z=Array.isArray(r.zodiac)?r.zodiac:[];
   return {
-   issue:r.issue??r.period??r.drawNo??"--",
-   date:r.date??r.draw_date??"--",
-   numbers:nums,
-   main:Array.isArray(r.numbers)?r.numbers.map(Number):
-    [r.n1,r.n2,r.n3,r.n4,r.n5,r.n6].map(Number),
-   special:Number(r.special),
-   zodiac:Array.isArray(r.zodiac)?r.zodiac:
-    [r.z1,r.z2,r.z3,r.z4,r.z5,r.z6,r.z_special].filter(Boolean),
-   wave:Array.isArray(r.wave)?r.wave:
-    [r.w1,r.w2,r.w3,r.w4,r.w5,r.w6,r.w_special],
-   waveZh:Array.isArray(r.wave_zh)?r.wave_zh:null
+   issue:String(r.issue??r.period??"未知"),
+   date:String(r.date??r.draw_date??"未知"),
+   main,
+   special,
+   mainZ:z.slice(0,6).map(x=>String(x).replace("生肖","").trim()),
+   spZ:String(z[6]??r.z_special??"").replace("生肖","").trim(),
+   wave:Array.isArray(r.wave)?r.wave:[],
+   waveZh:Array.isArray(r.wave_zh)?r.wave_zh:[]
   };
- }).filter(r=>r.numbers.length>=6);
+ }).filter(Boolean);
 }
-
+function uniqueMerge(a,b){
+ const map=new Map();
+ [...a,...b].forEach(r=>map.set(r.issue,r));
+ return [...map.values()].sort((x,y)=>x.issue.localeCompare(y.issue,undefined,{numeric:true}));
+}
+async function getJSON(url){
+ const res=await fetch(url+(url.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"});
+ if(!res.ok)throw Error("HTTP "+res.status);
+ return await res.json();
+}
 async function loadData(){
- const status=document.getElementById("status");
- const btn=document.querySelector("button.primary");
+ const btn=document.getElementById("refresh");
  btn.disabled=true;
- status.textContent="正在读取公开历史数据...";
- log("开始连接数据源");
- let success=false;
- for(const url of DATA_URLS){
+ document.getElementById("status").textContent="正在读取最新开奖数据...";
+ log("开始读取数据");
+ let primary=[],backup=[],latest=[];
+ try{
+  primary=normalize(await getJSON(API.history));
+  log("主历史接口读取 "+primary.length+" 期");
+ }catch(e){log("主接口失败："+e.message)}
+ try{
+  latest=normalize(await getJSON(API.latest));
+  log("最新开奖接口读取 "+latest.length+" 条");
+ }catch(e){log("最新接口失败："+e.message)}
+ if(primary.length){
+  allData=uniqueMerge(primary,latest);
+ }else{
   try{
-   const res=await fetch(url+"?t="+Date.now(),{cache:"no-store"});
-   if(!res.ok)throw new Error("HTTP "+res.status);
-   const json=await res.json();
-   const rows=normalize(json);
-   if(!rows.length)throw new Error("没有有效开奖记录");
-   allData=rows;
-   allData.sort((a,b)=>{
-    const x=String(a.issue),y=String(b.issue);
-    return x.localeCompare(y,undefined,{numeric:true});
-   });
-   success=true;
-   break;
-  }catch(e){
-   log("数据源读取失败："+e.message);
-  }
+   backup=normalize(await getJSON(API.backup));
+   allData=uniqueMerge(backup,latest);
+   log("备用历史接口读取 "+backup.length+" 期");
+  }catch(e){log("备用接口失败："+e.message)}
  }
  btn.disabled=false;
- if(success){
-  status.textContent="连接成功 · "+new Date().toLocaleString("zh-CN");
-  document.getElementById("dataState").textContent="正常";
-  document.getElementById("dataState").className="green";
-  const latest=allData[allData.length-1];
-  document.getElementById("issue").textContent=latest.issue;
-  document.getElementById("drawdate").textContent=latest.date;
-  document.getElementById("total").textContent=allData.length+" 期";
-  showLatest(latest);
-  renderAll();
-  log("成功读取 "+allData.length+" 期历史数据");
-  log("最新期号："+latest.issue);
- }else{
-  status.textContent="读取失败，请检查网络或稍后重试。";
-  document.getElementById("dataState").textContent="失败";
-  document.getElementById("dataState").className="red";
-  log("所有数据源均无法读取");
+ if(!allData.length){
+  document.getElementById("status").textContent="读取失败：请检查网络后重试。";
+  document.getElementById("analysisState").textContent="失败";
+  document.getElementById("analysisState").className="red";
+  log("没有取得有效数据");
+  return;
  }
+ const latestRow=allData[allData.length-1];
+ document.getElementById("issue").textContent=latestRow.issue;
+ document.getElementById("date").textContent=latestRow.date;
+ document.getElementById("total").textContent=allData.length+" 期";
+ document.getElementById("updateTime").textContent=new Date().toLocaleTimeString();
+ document.getElementById("status").textContent="数据读取成功 · 共 "+allData.length+" 期";
+ const d=new Date(latestRow.date);
+ const now=new Date();
+ const age=(now-d)/(1000*60*60*24);
+ const note=document.getElementById("freshNote");
+ if(!isNaN(age)&&age>1.5){
+  note.textContent="注意：当前数据日期为 "+latestRow.date+"，可能尚未同步最新一期，请以官方公布为准。";
+  note.className="note red";
+ }else{
+  note.textContent="数据日期："+latestRow.date+" · 历史数据不代表下一期结果。";
+  note.className="note";
+ }
+ showLatest(latestRow);
+ renderAll();
+ document.getElementById("analysisState").textContent="完成";
+ document.getElementById("analysisState").className="green";
+ log("分析完成，最新期号 "+latestRow.issue);
 }
-
-function ballColor(n){
+function waveClass(n){
  const red=[1,2,7,8,12,13,18,19,23,24,29,30,34,35,40,45,46];
  const blue=[3,4,9,10,14,15,20,25,26,31,36,37,41,42,47,48];
- return red.includes(n)?"redball":blue.includes(n)?"blueball":"greenball";
+ return red.includes(n)?"rb":blue.includes(n)?"bb":"gb";
 }
-
+function ball(n,extra=""){
+ return '<span class="ball '+(extra||waveClass(n))+'">'+String(n).padStart(2,"0")+'</span>';
+}
 function showLatest(r){
- const arr=r.numbers;
- document.getElementById("latestBalls").innerHTML=
- arr.map((n,i)=>'<div class="ball '+ballColor(n)+'">'+
- String(n).padStart(2,"0")+'</div>').join("");
- document.getElementById("latestInfo").textContent=
- "前六个为正码 · 最后一个为特码";
+ document.getElementById("mainBalls").innerHTML=r.main.map(n=>ball(n)).join("");
+ document.getElementById("specialBall").innerHTML=ball(r.special,"gold");
+ document.getElementById("latestZodiac").textContent=
+ "平码生肖："+(r.mainZ.join("、")||"数据未提供")+
+ "　|　特码生肖："+(r.spZ||"数据未提供");
 }
-
-function getSelected(){
+function selectedRows(){
  const p=document.getElementById("period").value;
  return p==="all"?allData:allData.slice(-Number(p));
 }
-
-function calcProbability(k){
- let p=1;
- for(let i=0;i<7;i++)p*=((49-k-i)/(49-i));
- return ((1-p)*100).toFixed(2)+"%";
+function scoreList(freq,recent,gap,total){
+ const out=[];
+ for(let n=1;n<=49;n++){
+  const f=freq[n]||0,r=recent[n]||0,g=gap[n]||0;
+  const expected=total*6/49;
+  const recentExpected=Math.min(total,30)*6/49;
+  const a=expected?f/expected:0;
+  const b=recentExpected?r/recentExpected:0;
+  const score=Math.max(0,Math.min(100,50*a+35*b+Math.min(g,15)));
+  out.push({n,f,r,g,score});
+ }
+ return out.sort((a,b)=>b.score-a.score);
 }
-
-function renderAll(){
- if(!allData.length)return;
- currentRows=getSelected();
- document.getElementById("periodCount").textContent=currentRows.length;
- document.getElementById("prob3").textContent=calcProbability(3);
- document.getElementById("prob6").textContent=calcProbability(6);
- document.getElementById("prob10").textContent=calcProbability(10);
- analyzeNumbers();
- analyzeZodiac();
- renderNumbers();
- renderDistribution();
- renderHistory();
- drawTrend();
-}
-
-function analyzeNumbers(){
+function numberStats(source,key){
  const freq=Array(50).fill(0);
  const recent=Array(50).fill(0);
- const specialFreq=Array(50).fill(0);
- const lastSeen=Array(50).fill(-1);
- const total=currentRows.length;
- currentRows.forEach((r,i)=>{
-  r.numbers.forEach(n=>{
-   if(n>=1&&n<=49){
-    freq[n]++;
-    lastSeen[n]=i;
-   }
-  });
-  if(r.special>=1&&r.special<=49)specialFreq[r.special]++;
+ const last=Array(50).fill(-1);
+ source.forEach((r,i)=>{
+  const nums=key==="special"?[r.special]:r.main;
+  nums.forEach(n=>{freq[n]++;last[n]=i});
  });
- const recentRows=currentRows.slice(-Math.min(30,total));
- recentRows.forEach(r=>r.numbers.forEach(n=>{
-  if(n>=1&&n<=49)recent[n]++;
- }));
- numberResults=[];
- for(let n=1;n<=49;n++){
-  const gap=lastSeen[n]===-1?total:total-1-lastSeen[n];
-  const longRate=freq[n]/Math.max(1,total*7);
-  const recentRate=recent[n]/Math.max(1,recentRows.length*7);
-  const avg=7/49;
-  const longScore=longRate/avg*50;
-  const recentScore=recentRate/avg*30;
-  const gapScore=Math.min(gap/10,2)*10;
-  const score=Math.max(0,Math.min(100,
-   longScore+recentScore+gapScore
-  ));
-  numberResults.push({
-   n,freq:freq[n],recent:recent[n],gap,
-   special:specialFreq[n],score
-  });
- }
- numberResults.sort((a,b)=>b.score-a.score);
- const picks=[3,6,10];
- picks.forEach(k=>{
-  const arr=numberResults.slice(0,k);
-  document.getElementById("pick"+k).innerHTML=
-   arr.map(x=>'<div class="ball '+ballColor(x.n)+'">'+
-   String(x.n).padStart(2,"0")+'</div>').join("");
-  document.getElementById("score"+k).textContent=
+ source.slice(-30).forEach(r=>{
+  const nums=key==="special"?[r.special]:r.main;
+  nums.forEach(n=>recent[n]++);
+ });
+ const gap=Array(50).fill(0);
+ for(let n=1;n<=49;n++)gap[n]=last[n]<0?source.length:source.length-1-last[n];
+ return scoreList(freq,recent,gap,source.length);
+}
+function zodiacStats(source,key){
+ const count={};
+ const recent={};
+ source.forEach((r,i)=>{
+  const list=key==="special"?[r.spZ]:r.mainZ;
+  list.forEach(z=>{if(z){count[z]=(count[z]||0)+1}});
+ });
+ source.slice(-30).forEach(r=>{
+  const list=key==="special"?[r.spZ]:r.mainZ;
+  list.forEach(z=>{if(z){recent[z]=(recent[z]||0)+1}});
+ });
+ return Object.keys(count).map(z=>({name:z,count:count[z],recent:recent[z]}))
+  .sort((a,b)=>b.count-a.count);
+}
+function showPicks(stats,prefix){
+ [3,6,10].forEach(k=>{
+  const arr=stats.slice(0,k);
+  document.getElementById(prefix+k).innerHTML=arr.map(x=>ball(x.n)).join("");
+  document.getElementById(prefix+k+"score").textContent=
    "综合历史评分："+arr.map(x=>x.score.toFixed(0)).join(" / ");
  });
 }
-
-function analyzeZodiac(){
- const count={};
- const recent={};
- zodiacNames.forEach(z=>{count[z]=0;recent[z]=0});
- currentRows.forEach(r=>{
-  r.zodiac.forEach(z=>{
-   z=String(z).replace(/生肖/g,"").trim();
-   if(count[z]!==undefined)count[z]++;
-  });
- });
- currentRows.slice(-30).forEach(r=>{
-  r.zodiac.forEach(z=>{
-   z=String(z).replace(/生肖/g,"").trim();
-   if(recent[z]!==undefined)recent[z]++;
-  });
- });
- zodiacResults=zodiacNames.map(z=>({
-  name:z,count:count[z],recent:recent[z]
- })).sort((a,b)=>b.count-a.count);
- document.getElementById("zodiac3").innerHTML=
-  zodiacResults.slice(0,3).map(z=>
-   '<span class="tag yellow">'+z.name+' · '+z.count+'次</span>'
-  ).join("");
- document.getElementById("zodiac6").innerHTML=
-  zodiacResults.slice(0,6).map(z=>
-   '<span class="tag">'+z.name+' · '+z.count+'次</span>'
-  ).join("");
- document.getElementById("zodiacStats").innerHTML=
-  zodiacResults.map((z,i)=>{
-   const max=Math.max(1,zodiacResults[0].count);
-   return '<div class="item"><div class="row">'+
-    '<b>'+z.name+'生肖</b><span class="muted">'+z.count+
-    '次 · 近30期 '+z.recent+'次</span></div>'+
-    '<div class="bar"><span style="width:'+
-    (z.count/max*100)+'%"></span></div></div>';
-  }).join("");
+function showZodiac(stats,prefix){
+ document.getElementById(prefix+"3").innerHTML=stats.slice(0,3)
+  .map(z=>'<span class="tag yellow">'+esc(z.name)+' · '+z.count+'次</span>').join("");
+ document.getElementById(prefix+"6").innerHTML=stats.slice(0,6)
+  .map(z=>'<span class="tag">'+esc(z.name)+' · '+z.count+'次</span>').join("");
+ document.getElementById(prefix+"stats").innerHTML=stats.map(z=>{
+  const max=Math.max(1,stats[0]?.count||1);
+  return '<div class="item"><div class="row"><b>'+esc(z.name)+'生肖</b>'+
+   '<span class="muted">'+z.count+'次 · 近30期 '+z.recent+'次</span></div>'+
+   '<div class="bar"><span style="width:'+(z.count/max*100)+'%"></span></div></div>';
+ }).join("")||"该周期没有生肖数据";
 }
-
+function probabilityMain(k){
+ let p=1;
+ for(let i=0;i<6;i++)p*=((49-k-i)/(49-i));
+ return ((1-p)*100).toFixed(2)+"%";
+}
+function renderAll(){
+ rows=selectedRows();
+ document.getElementById("periodCount").textContent=rows.length;
+ spStats=numberStats(rows,"special");
+ mainStats=numberStats(rows,"main");
+ mainZ=zodiacStats(rows,"main");
+ spZ=zodiacStats(rows,"special");
+ showPicks(spStats,"sp");
+ showPicks(mainStats,"main");
+ showZodiac(mainZ,"mainZ");
+ showZodiac(spZ,"spZ");
+ document.getElementById("mp3").textContent=probabilityMain(3);
+ document.getElementById("mp6").textContent=probabilityMain(6);
+ document.getElementById("mp10").textContent=probabilityMain(10);
+ renderNumbers();
+ renderDistribution();
+ renderHistory();
+ drawChart();
+}
 function renderNumbers(){
- const mode=document.getElementById("sortMode").value;
- let arr=[...numberResults];
- if(mode==="freq")arr.sort((a,b)=>b.freq-a.freq);
- if(mode==="gap")arr.sort((a,b)=>b.gap-a.gap);
- if(mode==="number")arr.sort((a,b)=>a.n-b.n);
- document.getElementById("numberStats").innerHTML=
- arr.map(x=>'<div class="item">'+
- '<div class="row">'+
- '<div style="display:flex;align-items:center;gap:10px">'+
- '<div class="ball '+ballColor(x.n)+'" style="width:34px;height:34px">'+
- String(x.n).padStart(2,"0")+'</div>'+
- '<div><b>'+x.freq+' 次</b><div class="score">近30期 '+x.recent+' 次</div></div>'+
- '</div>'+
- '<div style="text-align:right"><b class="yellow">'+
- x.score.toFixed(0)+'分</b><div class="score">遗漏 '+x.gap+' 期</div></div>'+
- '</div></div>').join("");
+ let a=[...mainStats];
+ const mode=document.getElementById("sort").value;
+ if(mode==="freq")a.sort((x,y)=>y.f-x.f);
+ if(mode==="gap")a.sort((x,y)=>y.g-x.g);
+ if(mode==="number")a.sort((x,y)=>x.n-y.n);
+ document.getElementById("numberList").innerHTML=a.map(x=>
+  '<div class="item row"><div class="row" style="justify-content:flex-start">'+
+  ball(x.n)+'<div><b>'+x.f+'次</b><div class="score">近30期 '+x.r+'次</div></div></div>'+
+  '<div style="text-align:right"><b class="yellow">'+x.score.toFixed(0)+'分</b>'+
+  '<div class="score">遗漏 '+x.g+'期</div></div></div>'
+ ).join("");
 }
-
 function renderDistribution(){
- let wave={红波:0,蓝波:0,绿波:0};
- let odd=0,even=0,big=0,small=0;
- currentRows.forEach(r=>r.numbers.forEach(n=>{
-  const c=ballColor(n);
-  if(c==="redball")wave["红波"]++;
-  else if(c==="blueball")wave["蓝波"]++;
-  else wave["绿波"]++;
+ let red=0,blue=0,green=0,odd=0,even=0,big=0,small=0;
+ rows.forEach(r=>r.main.forEach(n=>{
+  const c=waveClass(n);
+  if(c==="rb")red++;else if(c==="bb")blue++;else green++;
   if(n%2)odd++;else even++;
   if(n>=25)big++;else small++;
  }));
- const total=Object.values(wave).reduce((a,b)=>a+b,0)||1;
+ const total=red+blue+green||1;
+ const items=[["红波",red],["蓝波",blue],["绿波",green]];
  document.getElementById("distribution").innerHTML=
-  Object.entries(wave).map(([k,v])=>
-   '<div class="item"><div class="row"><b>'+k+
-   '</b><b>'+v+'次 · '+(v/total*100).toFixed(1)+'%</b></div>'+
-   '<div class="bar"><span style="width:'+(v/total*100)+'%"></span></div></div>'
-  ).join("")+
-  '<div class="two" style="margin-top:14px">'+
-  '<div class="stat"><span class="muted">单数</span><b>'+odd+'</b></div>'+
-  '<div class="stat"><span class="muted">双数</span><b>'+even+'</b></div>'+
-  '<div class="stat"><span class="muted">大号 25-49</span><b>'+big+'</b></div>'+
-  '<div class="stat"><span class="muted">小号 01-24</span><b>'+small+'</b></div>'+
-  '</div>';
+ items.map(x=>'<div class="item"><div class="row"><b>'+x[0]+'</b>'+
+ '<b>'+x[1]+'次 · '+(x[1]/total*100).toFixed(1)+'%</b></div>'+
+ '<div class="bar"><span style="width:'+(x[1]/total*100)+'%"></span></div></div>').join("")+
+ '<div class="grid" style="margin-top:10px">'+
+ '<div class="stat">单数<b>'+odd+'</b></div><div class="stat">双数<b>'+even+'</b></div>'+
+ '<div class="stat">大号<b>'+big+'</b></div><div class="stat">小号<b>'+small+'</b></div></div>';
 }
-
 function renderHistory(){
- const rows=[...allData].reverse().slice(0,30);
- document.getElementById("historyCount").textContent=rows.length+"期";
- document.getElementById("historyTable").innerHTML=
- rows.map(r=>'<tr><td>'+escapeHTML(r.issue)+
- '</td><td>'+escapeHTML(r.date)+'</td><td>'+
- r.numbers.map((n,i)=>'<span style="color:'+
- (i===6?'#ffd34e':ballColor(n)==='redball'?'#ff6666':
- ballColor(n)==='blueball'?'#66a0ff':'#38d68c')+
- ';font-weight:bold;margin-right:4px">'+
- String(n).padStart(2,"0")+'</span>').join("")+
- '</td></tr>').join("");
+ const list=[...allData].reverse().slice(0,50);
+ document.getElementById("historyCount").textContent=list.length+"期";
+ document.getElementById("history").innerHTML=list.map(r=>
+  '<tr><td>'+esc(r.issue)+'</td><td>'+esc(r.date)+'</td><td>'+
+  r.main.map(n=>'<span style="color:'+
+   (waveClass(n)==="rb"?"#ff6464":waveClass(n)==="bb"?"#6da1ff":"#38d68c")+
+   ';font-weight:bold;margin-right:4px">'+String(n).padStart(2,"0")+'</span>').join("")+
+  '</td><td><b class="yellow">'+String(r.special).padStart(2,"0")+'</b></td></tr>'
+ ).join("");
 }
-
-function drawTrend(){
- const canvas=document.getElementById("trend");
- const ctx=canvas.getContext("2d");
- const w=canvas.width,h=canvas.height;
- ctx.clearRect(0,0,w,h);
+function drawChart(){
+ const c=document.getElementById("chart"),ctx=c.getContext("2d");
+ ctx.clearRect(0,0,c.width,c.height);
+ const freq=Array(50).fill(0);
+ rows.slice(-30).forEach(r=>[...r.main,r.special].forEach(n=>freq[n]++));
+ const max=Math.max(1,...freq);
  ctx.strokeStyle="#292929";
- ctx.lineWidth=1;
  for(let i=0;i<5;i++){
-  let y=15+i*45;
-  ctx.beginPath();ctx.moveTo(35,y);ctx.lineTo(w-10,y);ctx.stroke();
+  const y=15+i*43;
+  ctx.beginPath();ctx.moveTo(30,y);ctx.lineTo(690,y);ctx.stroke();
  }
- const counts=Array(50).fill(0);
- currentRows.slice(-30).forEach(r=>r.numbers.forEach(n=>{
-  if(n>=1&&n<=49)counts[n]++;
- }));
- const max=Math.max(1,...counts);
- const bw=(w-50)/49;
+ const bw=650/49;
  for(let n=1;n<=49;n++){
-  const bh=counts[n]/max*145;
-  ctx.fillStyle="#c99e30";
-  ctx.fillRect(35+(n-1)*bw,h-30-bh,bw*.65,bh);
+  const h=freq[n]/max*150;
+  ctx.fillStyle="#c69a2c";
+  ctx.fillRect(30+(n-1)*bw,185-h,bw*.65,h);
  }
- ctx.fillStyle="#aaa";
- ctx.font="11px Arial";
- ctx.fillText("01",35,h-10);
- ctx.fillText("25",35+24*bw,h-10);
- ctx.fillText("49",w-35,h-10);
+ ctx.fillStyle="#aaa";ctx.font="12px Arial";
+ ctx.fillText("01",30,210);ctx.fillText("25",350,210);ctx.fillText("49",670,210);
 }
-
 loadData();
 setInterval(loadData,5*60*1000);
 </script>
 </body>
 </html>
-
